@@ -29,11 +29,21 @@ Kototinder - Flutter-приложение для Android: колода кото�
 
 ## Скриншоты
 
-Финальная версия, эмулятор Pixel 7 (Android 16), живой API.
+Финальная версия, эмулятор Pixel 7 (Android 16). Основные экраны - живой API; loading и часть ошибок - локальный mock.
 
-| Deck | Cat details | Breeds | Breed details | Offline |
+| Deck | Swipe like | Swipe nope | Loading |
+|---|---|---|---|
+| <img src="docs/screenshots/deck.png" width="140"> | <img src="docs/screenshots/swipe-like.png" width="140"> | <img src="docs/screenshots/swipe-nope.png" width="140"> | <img src="docs/screenshots/loading.png" width="140"> |
+
+| Cat details | About (scrolled) | Breeds | Breed details | About breed |
 |---|---|---|---|---|
-| <img src="docs/screenshots/deck.png" width="160"> | <img src="docs/screenshots/cat-details.png" width="160"> | <img src="docs/screenshots/breeds.png" width="160"> | <img src="docs/screenshots/breed-details.png" width="160"> | <img src="docs/screenshots/error-offline.png" width="160"> |
+| <img src="docs/screenshots/cat-details.png" width="140"> | <img src="docs/screenshots/cat-details-about.png" width="140"> | <img src="docs/screenshots/breeds.png" width="140"> | <img src="docs/screenshots/breed-details.png" width="140"> | <img src="docs/screenshots/breed-details-about.png" width="140"> |
+
+| Offline | Timeout | HTTP 500 | Photo failed |
+|---|---|---|---|
+| <img src="docs/screenshots/error-offline.png" width="140"> | <img src="docs/screenshots/error-timeout.png" width="140"> | <img src="docs/screenshots/error-server.png" width="140"> | <img src="docs/screenshots/error-photo.png" width="140"> |
+
+У части пород в TheCatAPI нет картинки - в списке буква вместо фото, это не «не успело прогрузиться».
 
 ## APK
 
@@ -65,7 +75,11 @@ flutter build apk --release --dart-define-from-file=config.json
 
 ## Устройство приложения
 
-_Раздел пишет автор своими словами._
+Состояние держу над вкладками в `HomeShell`: там живут `CatSession` (текущий кот, лайки, статус колоды) и `BreedCatalog` (список пород). Поэтому если уйти на Breeds и вернуться - кот и счётчик на месте. Виджеты только слушают эти объекты и рисуют экран.
+
+Лайк идёт так: жмёшь сердце или свайпаешь вправо - карточка сначала доигрывает ту же анимацию, что и у жеста. Когда она улетела, вызывается `CatSession.like()`. Он срабатывает, только если статус `ready` (кот уже на экране): плюсует счётчик, ставит загрузку и просит следующий кот. Пока идёт запрос, повторные тапы и свайпы просто игнорируются - второй лайк за один кот не проходит. Пропуск то же самое, только без `+1`.
+
+Все запросы к TheCatAPI сидят в одном месте - `CatApi` (пакет `http`, таймаут 10 секунд, ключ из `--dart-define`). Ответ разбирается в модели без `!`; если что-то не так, кидается свой тип ошибки с текстом для человека (нет сети, таймаут, 401/500, пусто, кот без породы и т.д.). Экран показывает этот текст и Retry: повтор только грузит заново, счётчик и уже загруженные породы не трогает. Детали кота отдельный запрос не делают - туда уходит та же модель и то же фото.
 
 ## Траектория и использование ИИ
 

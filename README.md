@@ -27,23 +27,25 @@ Kototinder - Flutter-приложение для Android: колода кото�
 - На web (только для проверок, не сдаётся): если домен картинки совсем не отвечает, карточка может остаться серой без текста. В APK заглушка есть.
 - Release подписан debug-ключом: для учебной сдачи достаточно, в магазин такой APK не загрузить.
 
-## Скриншоты
+## Скриншоты и видео
 
 Финальная версия, эмулятор Pixel 7 (Android 16). Основные экраны - живой API; loading и часть ошибок - локальный mock.
 
-| Deck | Swipe like | Swipe nope | Loading |
-|---|---|---|---|
-| <img src="docs/screenshots/deck.png" width="140"> | <img src="docs/screenshots/swipe-like.png" width="140"> | <img src="docs/screenshots/swipe-nope.png" width="140"> | <img src="docs/screenshots/loading.png" width="140"> |
+Видео (~50 с): лайк и пропуск свайпом, детали и Back, вкладка пород, ошибка без сети и Retry - [demo.mp4](docs/screenshots/demo.mp4).
 
-| Cat details | About (scrolled) | Breeds | Breed details | About breed |
-|---|---|---|---|---|
-| <img src="docs/screenshots/cat-details.png" width="140"> | <img src="docs/screenshots/cat-details-about.png" width="140"> | <img src="docs/screenshots/breeds.png" width="140"> | <img src="docs/screenshots/breed-details.png" width="140"> | <img src="docs/screenshots/breed-details-about.png" width="140"> |
+| Deck                           | Swipe like                           | Swipe nope                           | Loading                           |
+| ------------------------------ | ------------------------------------ | ------------------------------------ | --------------------------------- |
+| ![](docs/screenshots/deck.png) | ![](docs/screenshots/swipe-like.png) | ![](docs/screenshots/swipe-nope.png) | ![](docs/screenshots/loading.png) |
 
-| Offline | Timeout | HTTP 500 | Photo failed |
-|---|---|---|---|
-| <img src="docs/screenshots/error-offline.png" width="140"> | <img src="docs/screenshots/error-timeout.png" width="140"> | <img src="docs/screenshots/error-server.png" width="140"> | <img src="docs/screenshots/error-photo.png" width="140"> |
+| Cat details                           | About (scrolled)                            | Breeds                           | Breed details                           | About breed                                   |
+| ------------------------------------- | ------------------------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------------- |
+| ![](docs/screenshots/cat-details.png) | ![](docs/screenshots/cat-details-about.png) | ![](docs/screenshots/breeds.png) | ![](docs/screenshots/breed-details.png) | ![](docs/screenshots/breed-details-about.png) |
 
-У части пород в TheCatAPI нет картинки - в списке буква вместо фото, это не «не успело прогрузиться».
+| Offline                                 | Timeout                                 | HTTP 500                               | Photo failed                          |
+| --------------------------------------- | --------------------------------------- | -------------------------------------- | ------------------------------------- |
+| ![](docs/screenshots/error-offline.png) | ![](docs/screenshots/error-timeout.png) | ![](docs/screenshots/error-server.png) | ![](docs/screenshots/error-photo.png) |
+
+У части пород в TheCatAPI нет картинки - в списке буква вместо фото.
 
 ## APK
 
@@ -56,13 +58,14 @@ APK нужно собрать с того же commit, что сдаётся, к
 Flutter 3.47.6 (stable), Dart 3.13.5.
 
 ```bash
-cp config.example.json config.json   # вписать свой ключ TheCatAPI
+cp config.example.json config.json
+# в config.json подставить СВОЙ ключ TheCatAPI (в репозитории его нет специально)
 flutter pub get
 flutter run --dart-define-from-file=config.json
 flutter build apk --release --dart-define-from-file=config.json
 ```
 
-Без файла: `flutter build apk --release --dart-define=CAT_API_KEY=your_key_here`. База по умолчанию `https://api.thecatapi.com/v1`.
+Эта строка с cp - для того, кто клонирует репу с нуля. У меня config.json уже лежит локально и в git не входит. Без файла тоже можно: `flutter build apk --release --dart-define=CAT_API_KEY=your_key_here`. База по умолчанию `https://api.thecatapi.com/v1`.
 
 Выполненные проверки (подробно, с commit и результатом - в [журнале quality gates](docs/quality-gates.md)):
 

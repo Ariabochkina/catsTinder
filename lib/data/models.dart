@@ -1,5 +1,4 @@
 typedef Fact = ({String label, String value});
-typedef Rating = ({String label, int value});
 
 class Breed {
   const Breed({
@@ -9,10 +8,10 @@ class Breed {
     this.origin,
     this.temperament,
     this.lifeSpan,
+    this.coat,
     this.weightKg,
     this.altNames,
     this.imageUrl,
-    this.ratings = const [],
   });
 
   final String id;
@@ -21,19 +20,12 @@ class Breed {
   final String? origin;
   final String? temperament;
   final String? lifeSpan;
+  final String? coat;
+
+  /// Есть только в `/breeds`; порода внутри `/images/search` приходит без веса.
   final String? weightKg;
   final String? altNames;
   final String? imageUrl;
-  final List<Rating> ratings;
-
-  static const _ratingLabels = {
-    'affection_level': 'Ласковость',
-    'energy_level': 'Энергия',
-    'intelligence': 'Ум',
-    'child_friendly': 'Ладит с детьми',
-    'social_needs': 'Общительность',
-    'vocalisation': 'Разговорчивость',
-  };
 
   factory Breed.fromJson(Map<String, dynamic> json) {
     if (json case {'id': final String id, 'name': final String name}
@@ -45,6 +37,7 @@ class Breed {
         origin: _text(json['origin']),
         temperament: _text(json['temperament']),
         lifeSpan: _range(json['life_span']),
+        coat: _text(json['breed_group']),
         weightKg: switch (json['weight']) {
           {'metric': final Object? metric} => _range(metric),
           _ => null,
@@ -54,11 +47,6 @@ class Breed {
           {'url': final Object? url} => _text(url),
           _ => null,
         },
-        ratings: [
-          for (final MapEntry(:key, value: label) in _ratingLabels.entries)
-            if (json[key] case final int value when value >= 1 && value <= 5)
-              (label: label, value: value),
-        ],
       );
     }
     throw const FormatException('Breed requires non-empty id and name');
@@ -68,6 +56,7 @@ class Breed {
   List<Fact> get facts => [
     if (origin case final origin?) (label: 'Родина', value: origin),
     if (lifeSpan case final lifeSpan?) (label: 'Живёт', value: '$lifeSpan лет'),
+    if (coat case final coat?) (label: 'Шерсть', value: coat),
     if (weightKg case final weightKg?) (label: 'Вес', value: '$weightKg кг'),
   ];
 

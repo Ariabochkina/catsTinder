@@ -4,8 +4,11 @@
   python tool/mock_cat_api.py --mode ok|empty|no_breed|slow|http500|bad_image|forbidden
 
 Приложение смотрит на стенд через
-  --dart-define=CAT_API_BASE_URL=http://127.0.0.1:8765/v1 --dart-define=CAT_API_KEY=test
+  --dart-define=CAT_API_KEY=test --dart-define=CAT_API_BASE_URL=http://127.0.0.1:8765/v1
 (на эмуляторе Android - http://10.0.2.2:8765/v1).
+
+Форма ответов повторяет живой API: порода внутри /images/search приходит без
+веса и картинки, у части пород в /breeds нет картинки, оценок 1-5 нет вовсе.
 """
 
 from __future__ import annotations
@@ -25,16 +28,10 @@ BREEDS = [
         "origin": "Egypt",
         "temperament": "Active, Energetic, Independent, Intelligent, Gentle",
         "life_span": "14 - 15",
-        "weight": {"metric": "3 - 5"},
-        "alt_names": "",
-        "affection_level": 5,
-        "energy_level": 5,
-        "intelligence": 5,
-        "child_friendly": 3,
-        "social_needs": 5,
-        "vocalisation": 1,
+        "breed_group": "Short-haired",
+        "alt_names": "Aby",
+        "weight": {"metric": "3.6 - 5.4"},
         "image": {"url": f"{CDN}/0XYvRd7oD.jpg"},
-        "photo": f"{CDN}/0XYvRd7oD.jpg",
     },
     {
         "id": "beng",
@@ -43,15 +40,9 @@ BREEDS = [
         "origin": "United States",
         "temperament": "Alert, Agile, Energetic, Demanding, Intelligent",
         "life_span": "12 - 15",
-        "weight": {"metric": "3 - 7"},
-        "affection_level": 5,
-        "energy_level": 5,
-        "intelligence": 5,
-        "child_friendly": 4,
-        "social_needs": 5,
-        "vocalisation": 5,
+        "breed_group": "Short-haired",
+        "weight": {"metric": "3.6 - 6.8"},
         "image": {"url": f"{CDN}/O3btzLlsO.png"},
-        "photo": f"{CDN}/O3btzLlsO.png",
     },
     {
         "id": "sfol",
@@ -60,11 +51,12 @@ BREEDS = [
         "origin": "United Kingdom",
         "temperament": "Affectionate, Intelligent, Loyal, Playful, Social",
         "life_span": "11 - 14",
-        "weight": {"metric": "2 - 5"},
-        "image": {"url": f"{CDN}/e0d.jpg"},
-        "photo": f"{CDN}/e0d.jpg",
+        "breed_group": "Short/Long-hair",
+        "weight": {"metric": "2.3 - 6"},
     },
 ]
+PHOTOS = [f"{CDN}/0XYvRd7oD.jpg", f"{CDN}/O3btzLlsO.png", f"{CDN}/e0d.jpg"]
+LIST_ONLY = {"weight", "image"}
 _counter = itertools.count()
 
 
@@ -94,19 +86,19 @@ def make_handler(mode: str):
                 return self._send(500, {"message": "boom"})
             if mode == "forbidden":
                 return self._send(401, {"message": "invalid api key"})
-            breeds = [{k: v for k, v in b.items() if k != "photo"} for b in BREEDS]
             if path.endswith("/images/search"):
                 n = next(_counter)
-                breed = BREEDS[n % len(BREEDS)]
+                i = n % len(BREEDS)
                 if mode == "empty":
                     return self._send(200, [])
                 if mode == "no_breed":
-                    return self._send(200, [{"id": f"x{n}", "url": breed["photo"], "breeds": []}])
+                    return self._send(200, [{"id": f"x{n}", "url": PHOTOS[i], "breeds": []}])
                 host = self.headers.get("Host", "127.0.0.1:8765")
-                url = f"http://{host}/missing.jpg" if mode == "bad_image" else breed["photo"]
-                return self._send(200, [{"id": f"cat{n}", "url": url, "breeds": [breeds[n % len(BREEDS)]]}])
+                url = f"http://{host}/missing.jpg" if mode == "bad_image" else PHOTOS[i]
+                breed = {k: v for k, v in BREEDS[i].items() if k not in LIST_ONLY}
+                return self._send(200, [{"id": f"cat{n}", "url": url, "breeds": [breed]}])
             if path.endswith("/breeds"):
-                return self._send(200, breeds)
+                return self._send(200, BREEDS)
             return self._send(404, {"message": "not found"})
 
     return Handler

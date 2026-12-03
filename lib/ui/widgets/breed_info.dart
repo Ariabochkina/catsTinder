@@ -27,17 +27,7 @@ class BreedInfo extends StatelessWidget {
         ],
         if (breed.facts.isNotEmpty) ...[
           const SizedBox(height: 18),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (index, fact) in breed.facts.indexed) ...[
-                  if (index > 0) const SizedBox(width: 8),
-                  Expanded(child: _FactTile(fact: fact)),
-                ],
-              ],
-            ),
-          ),
+          _FactGrid(facts: breed.facts),
         ],
         if (tags.isNotEmpty) ...[
           const _SectionTitle('Характер'),
@@ -50,10 +40,6 @@ class BreedInfo extends StatelessWidget {
         if (breed.description case final description?) ...[
           const _SectionTitle('О породе'),
           Text(description, style: textTheme.bodyLarge),
-        ],
-        if (breed.ratings.isNotEmpty) ...[
-          const _SectionTitle('Черты'),
-          for (final rating in breed.ratings) _RatingRow(rating: rating),
         ],
       ],
     );
@@ -70,6 +56,38 @@ class _SectionTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 24, bottom: 10),
       child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    );
+  }
+}
+
+/// По две плитки в ряд: на 320px четыре в одну строку не помещаются.
+class _FactGrid extends StatelessWidget {
+  const _FactGrid({required this.facts});
+
+  final List<Fact> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < facts.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 8),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _FactTile(fact: facts[i])),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: i + 1 < facts.length
+                      ? _FactTile(fact: facts[i + 1])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -128,45 +146,6 @@ class _Tag extends StatelessWidget {
           color: AppColors.likeDeep,
           fontWeight: FontWeight.w600,
           fontSize: 13,
-        ),
-      ),
-    );
-  }
-}
-
-class _RatingRow extends StatelessWidget {
-  const _RatingRow({required this.rating});
-
-  final Rating rating;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: '${rating.label}: ${rating.value} из 5',
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                rating.label,
-                style: const TextStyle(fontWeight: FontWeight.w500),
-              ),
-            ),
-            for (var i = 1; i <= 5; i++)
-              Container(
-                width: 22,
-                height: 8,
-                margin: const EdgeInsets.only(left: 4),
-                decoration: BoxDecoration(
-                  color: i <= rating.value
-                      ? AppColors.like
-                      : AppColors.skeleton,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-          ],
         ),
       ),
     );

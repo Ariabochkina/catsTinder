@@ -18,7 +18,7 @@ sealed class CatApiException implements Exception {
 final class MissingApiKeyException extends CatApiException {
   const MissingApiKeyException()
     : super(
-        'Приложение собрано без ключа TheCatAPI, поэтому котов не загрузить.',
+        'Приложение собрано без ключа TheCatAPI, поэтому данные с сервера не загрузить.',
       );
 }
 

@@ -66,11 +66,11 @@ Flutter 3.47.6, Dart 3.13.5, Windows 11. Web - Chrome (вкладка Cursor), A
 \* APK собран из рабочего дерева прямо перед коммитом `4811bff`. Отличие - одна строка текста про отсутствие ключа, её проверили на web. Финальный APK для Release собирается заново с последнего коммита той же командой G3.
 
 | 03.12 | UI EN + stretch | рабочее дерево после D18-D20 | Весь UI на английском. На деталях `stretch: false` - колёсико мыши больше не раздувает фото. Fraunces на бренде, счётчике и заголовках секций |
-| 03.12 | Финал G1 | $sha | `dart format --set-exit-if-changed .` - 0 изменений |
-| 03.12 | Финал G2 | $sha | `flutter analyze` - "No issues found!" |
-| 03.12 | Финал G3 | $sha | `app-release.apk` 45.8 МБ, команда с `--dart-define-from-file=config.json` |
-| 03.12 | Финал G5 / ревью | $sha, эмулятор | Ivory/mauve UI, English, иконка Kototinder на лаунчере; чеклист в `docs/review.md` пройден автором |
+| 03.12 | Финал G1 | `46c231b` | `dart format --set-exit-if-changed .` - 0 изменений |
+| 03.12 | Финал G2 | `46c231b` | `flutter analyze` - "No issues found!" |
+| 03.12 | Финал G3 | `46c231b` | `app-release.apk` 45.8 МБ, команда с `--dart-define-from-file=config.json` |
+| 03.12 | Финал G5 / ревью | `46c231b`, эмулятор | Ivory/mauve UI, English, иконка Kototinder на лаунчере; чеклист в `docs/review.md` пройден автором |
 
-$sha = сдаваемый коммит с README, скриншотами финальной палитры и отмеченным ревью (см. `git log -1` на сдаче). APK для GitHub Release собирается с этого же SHA.
+`46c231b` - README, скриншоты финальной палитры и отмеченное ревью. APK для GitHub Release собирай с tip после всех doc-коммитов той же командой G3.
 
 На web, если домен картинки совсем не отвечает, карточка может остаться без текста; на Android заглушка есть. В `/images/search` отдельных кличек не видно - на карточке порода.

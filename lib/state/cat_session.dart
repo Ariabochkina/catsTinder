@@ -3,82 +3,79 @@ import 'package:flutter/foundation.dart';
 import '../data/cat_api.dart';
 import '../data/models.dart';
 
-enum CatSessionStatus { initial, loading, ready, error }
+enum DeckStatus { loading, ready, error }
 
+/// Текущий кот и счётчик лайков. Меняются только через [like], [skip] и [retry].
+///
+/// Замок от двойного действия - сам статус: действовать можно только в
+/// [DeckStatus.ready], а загрузка следующего кота сразу переводит в
+/// [DeckStatus.loading].
 class CatSession extends ChangeNotifier {
-  CatSession({CatApi? api}) : _api = api ?? CatApi();
+  CatSession(this._api);
 
   final CatApi _api;
 
-  CatPhoto? current;
-  int likeCount = 0;
-  CatSessionStatus status = CatSessionStatus.initial;
-  String? errorMessage;
-  bool _busy = false;
+  CatPhoto? _current;
+  int _likes = 0;
+  DeckStatus _status = DeckStatus.loading;
+  String? _errorMessage;
+  bool _disposed = false;
 
-  bool get isBusy => _busy;
+  /// Кот на экране; есть только в [DeckStatus.ready].
+  CatPhoto? get current => _current;
+  int get likes => _likes;
+  DeckStatus get status => _status;
+  String? get errorMessage => _errorMessage;
+  bool get canAct => _status == DeckStatus.ready;
 
-  Future<void> start() => _runLoad();
+  Future<void> start() => _loadNext();
 
   Future<void> like() async {
-    if (_busy) return;
-    _busy = true;
-    likeCount += 1;
-    status = CatSessionStatus.loading;
-    errorMessage = null;
-    notifyListeners();
-    await _fetchAndSettle();
+    if (!canAct) return;
+    _likes += 1;
+    await _loadNext();
   }
 
   Future<void> skip() async {
-    if (_busy) return;
-    _busy = true;
-    status = CatSessionStatus.loading;
-    errorMessage = null;
-    notifyListeners();
-    await _fetchAndSettle();
+    if (!canAct) return;
+    await _loadNext();
   }
 
-  /// Retry after an error — never increments the like counter.
+  /// Повтор после ошибки: только новый запрос, счётчик не трогает.
   Future<void> retry() async {
-    if (_busy) return;
-    _busy = true;
-    status = CatSessionStatus.loading;
-    errorMessage = null;
-    notifyListeners();
-    await _fetchAndSettle();
+    if (_status != DeckStatus.error) return;
+    await _loadNext();
   }
 
-  Future<void> _runLoad() async {
-    if (_busy) return;
-    _busy = true;
-    status = CatSessionStatus.loading;
-    errorMessage = null;
-    notifyListeners();
-    await _fetchAndSettle();
-  }
+  Future<void> _loadNext() async {
+    _status = DeckStatus.loading;
+    _current = null;
+    _errorMessage = null;
+    _notify();
 
-  Future<void> _fetchAndSettle() async {
     try {
-      final photo = await _api.fetchRandomCat();
-      current = photo;
-      status = CatSessionStatus.ready;
-      errorMessage = null;
+      _current = await _api.fetchRandomCat();
+      _status = DeckStatus.ready;
     } on CatApiException catch (e) {
-      status = CatSessionStatus.error;
-      errorMessage = e.userMessage;
-    } catch (_) {
-      status = CatSessionStatus.error;
-      errorMessage = 'Что-то пошло не так. Попробуйте ещё раз.';
-    } finally {
-      _busy = false;
-      notifyListeners();
+      _status = DeckStatus.error;
+      _errorMessage = e.userMessage;
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stack),
+      );
+      _status = DeckStatus.error;
+      _errorMessage = 'Что-то пошло не так. Попробуйте ещё раз.';
     }
+    _notify();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
   }
 
   @override
   void dispose() {
-    _api.dispose();
+    _disposed = true;
     super.dispose();
   }
 }

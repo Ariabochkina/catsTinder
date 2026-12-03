@@ -3,49 +3,60 @@ import 'package:flutter/foundation.dart';
 import '../data/cat_api.dart';
 import '../data/models.dart';
 
-enum BreedCatalogStatus { initial, loading, ready, error }
+enum CatalogStatus { idle, loading, ready, error }
 
+/// Список пород. Загружается один раз; ошибки колоды его не трогают.
 class BreedCatalog extends ChangeNotifier {
-  BreedCatalog({CatApi? api}) : _api = api ?? CatApi();
+  BreedCatalog(this._api);
 
   final CatApi _api;
 
-  List<Breed> breeds = const [];
-  BreedCatalogStatus status = BreedCatalogStatus.initial;
-  String? errorMessage;
-  bool _busy = false;
+  List<Breed> _breeds = const [];
+  CatalogStatus _status = CatalogStatus.idle;
+  String? _errorMessage;
+  bool _disposed = false;
 
-  Future<void> ensureLoaded() async {
-    if (status == BreedCatalogStatus.ready || _busy) return;
-    await reload();
+  List<Breed> get breeds => _breeds;
+  CatalogStatus get status => _status;
+  String? get errorMessage => _errorMessage;
+
+  /// Первая загрузка при открытии вкладки.
+  void ensureLoaded() {
+    if (_status == CatalogStatus.idle) load();
   }
 
-  Future<void> reload() async {
-    if (_busy) return;
-    _busy = true;
-    status = BreedCatalogStatus.loading;
-    errorMessage = null;
-    notifyListeners();
+  /// Загрузка или повтор после ошибки; готовый список не перезапрашивается.
+  Future<void> load() async {
+    if (_status == CatalogStatus.loading || _status == CatalogStatus.ready) {
+      return;
+    }
+    _status = CatalogStatus.loading;
+    _errorMessage = null;
+    _notify();
 
     try {
-      breeds = await _api.fetchBreeds();
-      status = BreedCatalogStatus.ready;
-      errorMessage = null;
+      _breeds = await _api.fetchBreeds();
+      _status = CatalogStatus.ready;
     } on CatApiException catch (e) {
-      status = BreedCatalogStatus.error;
-      errorMessage = e.userMessage;
-    } catch (_) {
-      status = BreedCatalogStatus.error;
-      errorMessage = 'Не удалось загрузить породы. Попробуйте ещё раз.';
-    } finally {
-      _busy = false;
-      notifyListeners();
+      _status = CatalogStatus.error;
+      _errorMessage = e.userMessage;
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stack),
+      );
+      _status = CatalogStatus.error;
+      _errorMessage = 'Не удалось загрузить породы. Попробуйте ещё раз.';
     }
+    _notify();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
   }
 
   @override
   void dispose() {
-    _api.dispose();
+    _disposed = true;
     super.dispose();
   }
 }

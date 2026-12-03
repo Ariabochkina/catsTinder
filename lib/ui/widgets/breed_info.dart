@@ -26,41 +26,12 @@ class BreedInfo extends StatelessWidget {
           ),
         ],
         if (breed.facts.isNotEmpty) ...[
-          const SizedBox(height: 18),
+          const SizedBox(height: 22),
           _FactGrid(facts: breed.facts),
         ],
         if (tags.isNotEmpty) ...[
-          const SizedBox(height: 28),
-          _TemperamentBlock(tags: tags),
-        ],
-        if (breed.description case final description?) ...[
-          const SizedBox(height: 20),
-          _AboutNote(text: description),
-        ],
-      ],
-    );
-  }
-}
-
-/// Soft rose panel so temperament reads as its own block, not loose chips.
-class _TemperamentBlock extends StatelessWidget {
-  const _TemperamentBlock({required this.tags});
-
-  final List<String> tags;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-      decoration: BoxDecoration(
-        color: AppColors.likeSoft,
-        borderRadius: BorderRadius.circular(AppRadii.tile),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Temperament', style: Theme.of(context).textTheme.titleMedium),
+          const _Hairline(),
+          Text('Temperament', style: textTheme.titleMedium),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -68,58 +39,36 @@ class _TemperamentBlock extends StatelessWidget {
             children: [for (final tag in tags) _Tag(tag)],
           ),
         ],
-      ),
+        if (breed.description case final description?) ...[
+          const _Hairline(),
+          const Text(
+            'FROM THE CAT API',
+            style: TextStyle(
+              fontFamily: AppFonts.ui,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+              color: AppColors.muted,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text('About the breed', style: textTheme.titleMedium),
+          const SizedBox(height: 10),
+          Text(description, style: textTheme.bodyLarge),
+        ],
+      ],
     );
   }
 }
 
-/// Looks like a short dossier note, separate from the fact tiles above.
-class _AboutNote extends StatelessWidget {
-  const _AboutNote({required this.text});
-
-  final String text;
+class _Hairline extends StatelessWidget {
+  const _Hairline();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.note,
-        borderRadius: BorderRadius.circular(AppRadii.tile),
-        border: Border.all(color: AppColors.noteLine),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              width: 4,
-              decoration: const BoxDecoration(
-                color: AppColors.like,
-                borderRadius: BorderRadius.horizontal(
-                  left: Radius.circular(16),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'About the breed',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(text, style: Theme.of(context).textTheme.bodyLarge),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 22),
+      child: Container(height: 1, color: AppColors.skeleton),
     );
   }
 }
@@ -192,7 +141,7 @@ class _FactTile extends StatelessWidget {
   }
 }
 
-/// Tap fills the chip - mobile-friendly feedback instead of hover.
+/// Soft filled pills like the book-app tags; press darkens them a bit.
 class _Tag extends StatefulWidget {
   const _Tag(this.text);
 
@@ -207,37 +156,22 @@ class _TagState extends State<_Tag> {
 
   @override
   Widget build(BuildContext context) {
-    final filled = _pressed;
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
+        duration: const Duration(milliseconds: 120),
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: filled ? AppColors.like : AppColors.surface,
+          color: _pressed ? AppColors.tagPressed : AppColors.tag,
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(
-            color: filled
-                ? AppColors.like
-                : AppColors.like.withValues(alpha: 0.45),
-          ),
-          boxShadow: filled
-              ? const []
-              : const [
-                  BoxShadow(
-                    color: Color(0x1AE4576B),
-                    blurRadius: 8,
-                    offset: Offset(0, 3),
-                  ),
-                ],
         ),
         child: Text(
           widget.text,
           style: TextStyle(
-            color: filled ? AppColors.surface : AppColors.likeDeep,
+            color: _pressed ? AppColors.surface : AppColors.likeDeep,
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),

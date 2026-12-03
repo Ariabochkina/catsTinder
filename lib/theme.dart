@@ -11,9 +11,9 @@ abstract final class AppColors {
   static const likeDeep = Color(0xFFB8324A);
   static const pass = Color(0xFF5B6573);
 
-  /// Soft paper tone for the "About" note card.
-  static const note = Color(0xFFF7F1EC);
-  static const noteLine = Color(0xFFE8D8CF);
+  /// Flat soft pills (book-app style), no border/shadow chrome.
+  static const tag = Color(0xFFF4C4C0);
+  static const tagPressed = Color(0xFFE4576B);
 }
 
 abstract final class AppRadii {

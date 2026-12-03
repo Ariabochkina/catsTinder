@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 
+/// Cozy mauve / warm ivory - quieter than Tinder neon rose.
 abstract final class AppColors {
-  static const background = Color(0xFFEEF1F4);
-  static const surface = Color(0xFFFFFFFF);
-  static const skeleton = Color(0xFFE2E6EB);
-  static const ink = Color(0xFF14181F);
-  static const muted = Color(0xFF5B6573);
-  static const like = Color(0xFFE4576B);
-  static const likeSoft = Color(0xFFFCE7EA);
-  static const likeDeep = Color(0xFFB8324A);
-  static const pass = Color(0xFF5B6573);
-
-  /// Flat soft pills (book-app style), no border/shadow chrome.
-  static const tag = Color(0xFFF4C4C0);
-  static const tagPressed = Color(0xFFE4576B);
+  static const background = Color(0xFFF3EAE2); // Antique Lace
+  static const surface = Color(0xFFFFFBF7);
+  static const skeleton = Color(0xFFE0CDC9); // Bare Blush
+  static const divider = Color(0xFFCFADAB); // Dusty Mauve
+  static const ink = Color(0xFF2C1819);
+  static const muted = Color(0xFF805B5A); // Winter Plum
+  static const like = Color(0xFFB78989); // Rosewood
+  static const likeSoft = Color(0xFFE0CDC9);
+  static const likeDeep = Color(0xFF67232C); // Velvet Merlot
+  static const pass = Color(0xFF805B5A);
+  static const tag = Color(0xFFCFADAB);
+  static const tagPressed = Color(0xFFB78989);
 }
 
 abstract final class AppRadii {
@@ -27,7 +27,7 @@ abstract final class AppFonts {
 }
 
 const appShadow = [
-  BoxShadow(color: Color(0x1F14181F), blurRadius: 24, offset: Offset(0, 10)),
+  BoxShadow(color: Color(0x1F2C1819), blurRadius: 24, offset: Offset(0, 10)),
 ];
 
 ThemeData buildAppTheme() {
@@ -110,7 +110,7 @@ ThemeData buildAppTheme() {
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
-              ? AppColors.like
+              ? AppColors.likeDeep
               : AppColors.muted,
         ),
       ),
@@ -130,7 +130,7 @@ ThemeData buildAppTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.like,
+        backgroundColor: AppColors.likeDeep,
         foregroundColor: AppColors.surface,
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),

@@ -41,17 +41,6 @@ class BreedInfo extends StatelessWidget {
         ],
         if (breed.description case final description?) ...[
           const _Hairline(),
-          const Text(
-            'FROM THE CAT API',
-            style: TextStyle(
-              fontFamily: AppFonts.ui,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1.1,
-              color: AppColors.muted,
-            ),
-          ),
-          const SizedBox(height: 8),
           Text('About the breed', style: textTheme.titleMedium),
           const SizedBox(height: 10),
           Text(description, style: textTheme.bodyLarge),
@@ -68,7 +57,7 @@ class _Hairline extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 22),
-      child: Container(height: 1, color: AppColors.skeleton),
+      child: Container(height: 1, color: AppColors.divider),
     );
   }
 }

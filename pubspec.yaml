@@ -40,10 +40,10 @@ flutter:
 flutter_launcher_icons:
   android: true
   image_path: assets/icon/app_icon.png
-  adaptive_icon_background: "#E4576B"
+  adaptive_icon_background: "#B78989"
   adaptive_icon_foreground: assets/icon/app_icon_foreground.png
   web:
     generate: true
     image_path: assets/icon/app_icon.png
-    background_color: "#EEF1F4"
-    theme_color: "#E4576B"
+    background_color: "#F3EAE2"
+    theme_color: "#B78989"

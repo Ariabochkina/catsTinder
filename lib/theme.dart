@@ -10,6 +10,10 @@ abstract final class AppColors {
   static const likeSoft = Color(0xFFFCE7EA);
   static const likeDeep = Color(0xFFB8324A);
   static const pass = Color(0xFF5B6573);
+
+  /// Soft paper tone for the "About" note card.
+  static const note = Color(0xFFF7F1EC);
+  static const noteLine = Color(0xFFE8D8CF);
 }
 
 abstract final class AppRadii {
@@ -27,10 +31,9 @@ const appShadow = [
 ];
 
 ThemeData buildAppTheme() {
-  const family = AppFonts.ui;
   final base = ThemeData(
     useMaterial3: true,
-    fontFamily: family,
+    fontFamily: AppFonts.ui,
     scaffoldBackgroundColor: AppColors.background,
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.like,
@@ -41,37 +44,48 @@ ThemeData buildAppTheme() {
     ),
   );
 
-  final text = base.textTheme;
+  // Colors first, then display font on specific styles - .apply(fontFamily:)
+  // would overwrite Fraunces back to Onest.
+  final colored = base.textTheme.apply(
+    bodyColor: AppColors.ink,
+    displayColor: AppColors.ink,
+  );
+
   return base.copyWith(
-    textTheme: text
-        .copyWith(
-          displaySmall: text.displaySmall?.copyWith(
-            fontFamily: AppFonts.display,
-            fontSize: 34,
-            fontWeight: FontWeight.w700,
-            height: 1.05,
-            letterSpacing: -0.6,
-          ),
-          headlineMedium: text.headlineMedium?.copyWith(
-            fontFamily: AppFonts.display,
-            fontSize: 30,
-            fontWeight: FontWeight.w700,
-            height: 1.08,
-            letterSpacing: -0.4,
-          ),
-          titleMedium: text.titleMedium?.copyWith(
-            fontFamily: AppFonts.display,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.2,
-          ),
-          bodyLarge: text.bodyLarge?.copyWith(fontSize: 16, height: 1.45),
-        )
-        .apply(
-          fontFamily: family,
-          bodyColor: AppColors.ink,
-          displayColor: AppColors.ink,
-        ),
+    textTheme: colored.copyWith(
+      displaySmall: colored.displaySmall?.copyWith(
+        fontFamily: AppFonts.display,
+        fontSize: 34,
+        fontWeight: FontWeight.w700,
+        height: 1.05,
+        letterSpacing: -0.6,
+      ),
+      headlineMedium: colored.headlineMedium?.copyWith(
+        fontFamily: AppFonts.display,
+        fontSize: 30,
+        fontWeight: FontWeight.w700,
+        height: 1.08,
+        letterSpacing: -0.4,
+      ),
+      titleMedium: colored.titleMedium?.copyWith(
+        fontFamily: AppFonts.display,
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
+        height: 1.15,
+      ),
+      labelLarge: colored.labelLarge?.copyWith(
+        fontFamily: AppFonts.display,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.1,
+      ),
+      bodyLarge: colored.bodyLarge?.copyWith(
+        fontFamily: AppFonts.ui,
+        fontSize: 16,
+        height: 1.5,
+      ),
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
@@ -102,14 +116,15 @@ ThemeData buildAppTheme() {
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
-          fontFamily: family,
-          fontSize: 12,
+          fontFamily: AppFonts.display,
+          fontSize: 13,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
               : FontWeight.w500,
           color: states.contains(WidgetState.selected)
               ? AppColors.ink
               : AppColors.muted,
+          height: 1.1,
         ),
       ),
     ),
@@ -120,7 +135,7 @@ ThemeData buildAppTheme() {
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         textStyle: const TextStyle(
-          fontFamily: family,
+          fontFamily: AppFonts.ui,
           fontSize: 16,
           fontWeight: FontWeight.w700,
         ),

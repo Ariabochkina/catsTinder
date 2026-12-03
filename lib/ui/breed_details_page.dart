@@ -38,26 +38,36 @@ class BreedDetailsPage extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
 
     return Scaffold(
+      // Clamping + без stretch: двухпальцевый скролл тачпада на эмуляторе
+      // иначе иногда раздувал фото и текст (overscroll).
       body: CustomScrollView(
+        physics: const ClampingScrollPhysics(),
         slivers: [
-          SliverAppBar(
-            pinned: true,
-            // stretch: true + колёсико мыши даёт редкий перерастяг фото и текста.
-            stretch: false,
-            expandedHeight: url == null
-                ? null
-                : math.min(size.width, size.height * 0.55),
-            leading: const Padding(
-              padding: EdgeInsets.all(8),
-              child: _RoundBackButton(),
+          if (url == null)
+            const SliverAppBar(
+              pinned: true,
+              leading: Padding(
+                padding: EdgeInsets.all(8),
+                child: _RoundBackButton(),
+              ),
+            )
+          else
+            SliverAppBar(
+              pinned: true,
+              stretch: false,
+              expandedHeight: math.min(size.width, size.height * 0.55),
+              leading: const Padding(
+                padding: EdgeInsets.all(8),
+                child: _RoundBackButton(),
+              ),
+              flexibleSpace: FlexibleSpaceBar(
+                collapseMode: CollapseMode.pin,
+                stretchModes: const [],
+                background: ClipRect(
+                  child: _HeroImage(url: url, tag: heroTag),
+                ),
+              ),
             ),
-            flexibleSpace: url == null
-                ? null
-                : FlexibleSpaceBar(
-                    collapseMode: CollapseMode.parallax,
-                    background: _HeroImage(url: url, tag: heroTag),
-                  ),
-          ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             sliver: SliverToBoxAdapter(

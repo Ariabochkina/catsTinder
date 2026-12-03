@@ -110,14 +110,14 @@ class ErrorView extends StatelessWidget {
             Semantics(
               identifier: SemanticsIds.retryButton,
               button: true,
-              label: 'Повторить',
+              label: 'Retry',
               onTap: onRetry,
               excludeSemantics: true,
               child: FilledButton.icon(
                 key: const Key(SemanticsIds.retryButton),
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Повторить'),
+                label: const Text('Retry'),
               ),
             ),
           ],

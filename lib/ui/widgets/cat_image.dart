@@ -70,7 +70,7 @@ class _CatImageState extends State<CatImage> {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      'Фото не загрузилось',
+                      'Photo failed to load',
                       style: TextStyle(
                         color: AppColors.muted,
                         fontWeight: FontWeight.w600,
@@ -79,7 +79,7 @@ class _CatImageState extends State<CatImage> {
                     TextButton.icon(
                       onPressed: _reload,
                       icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Загрузить ещё раз'),
+                      label: const Text('Try again'),
                     ),
                   ],
                 ),

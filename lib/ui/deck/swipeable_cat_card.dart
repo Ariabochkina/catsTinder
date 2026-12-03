@@ -148,7 +148,7 @@ class _SwipeableCatCardState extends State<SwipeableCatCard>
           key: const Key(SemanticsIds.catCard),
           identifier: SemanticsIds.catCard,
           button: true,
-          label: 'Кот породы ${photo.breed.name}. Открыть подробности',
+          label: '${photo.breed.name} cat. Open details',
           onTap: _openDetails,
           child: GestureDetector(
             excludeFromSemantics: true,
@@ -229,11 +229,12 @@ class _CardFace extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
+                                fontFamily: AppFonts.display,
                                 color: Colors.white,
-                                fontSize: 28,
-                                fontWeight: FontWeight.w800,
-                                height: 1.1,
-                                letterSpacing: -0.5,
+                                fontSize: 30,
+                                fontWeight: FontWeight.w700,
+                                height: 1.08,
+                                letterSpacing: -0.4,
                               ),
                             ),
                           ),
@@ -286,7 +287,7 @@ class _CardFace extends StatelessWidget {
               top: 24,
               left: 20,
               child: _Stamp(
-                label: 'ЛАЙК',
+                label: 'LIKE',
                 color: AppColors.like,
                 angle: -0.22,
                 opacity: progress > 0 ? progress : 0,
@@ -296,7 +297,7 @@ class _CardFace extends StatelessWidget {
               top: 24,
               right: 20,
               child: _Stamp(
-                label: 'НЕТ',
+                label: 'NOPE',
                 color: Colors.white,
                 angle: 0.22,
                 opacity: progress < 0 ? -progress : 0,

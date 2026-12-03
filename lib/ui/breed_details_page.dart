@@ -42,7 +42,8 @@ class BreedDetailsPage extends StatelessWidget {
         slivers: [
           SliverAppBar(
             pinned: true,
-            stretch: true,
+            // stretch: true + колёсико мыши даёт редкий перерастяг фото и текста.
+            stretch: false,
             expandedHeight: url == null
                 ? null
                 : math.min(size.width, size.height * 0.55),
@@ -53,6 +54,7 @@ class BreedDetailsPage extends StatelessWidget {
             flexibleSpace: url == null
                 ? null
                 : FlexibleSpaceBar(
+                    collapseMode: CollapseMode.parallax,
                     background: _HeroImage(url: url, tag: heroTag),
                   ),
           ),

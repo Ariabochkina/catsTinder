@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/models.dart';
 import '../../theme.dart';
 
-/// Описание и характеристики породы - общие для деталей кота и экрана породы.
+/// Breed description and facts - shared by cat details and breed details.
 class BreedInfo extends StatelessWidget {
   const BreedInfo({super.key, required this.breed});
 
@@ -21,7 +21,7 @@ class BreedInfo extends StatelessWidget {
         if (breed.altNames case final altNames?) ...[
           const SizedBox(height: 6),
           Text(
-            'Также: $altNames',
+            'Also: $altNames',
             style: const TextStyle(color: AppColors.muted),
           ),
         ],
@@ -30,7 +30,7 @@ class BreedInfo extends StatelessWidget {
           _FactGrid(facts: breed.facts),
         ],
         if (tags.isNotEmpty) ...[
-          const _SectionTitle('Характер'),
+          const _SectionTitle('Temperament'),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -38,7 +38,7 @@ class BreedInfo extends StatelessWidget {
           ),
         ],
         if (breed.description case final description?) ...[
-          const _SectionTitle('О породе'),
+          const _SectionTitle('About the breed'),
           Text(description, style: textTheme.bodyLarge),
         ],
       ],
@@ -54,13 +54,13 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 10),
+      padding: const EdgeInsets.only(top: 28, bottom: 12),
       child: Text(text, style: Theme.of(context).textTheme.titleMedium),
     );
   }
 }
 
-/// По две плитки в ряд: на 320px четыре в одну строку не помещаются.
+/// Two tiles per row - four in one row do not fit at 320 px.
 class _FactGrid extends StatelessWidget {
   const _FactGrid({required this.facts});
 
@@ -135,10 +135,18 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.likeSoft,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: AppColors.like.withValues(alpha: 0.35)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1AE4576B),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
       child: Text(
         text,

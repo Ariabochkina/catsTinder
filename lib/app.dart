@@ -9,7 +9,7 @@ class KototinderApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Кототиндер',
+      title: 'Kototinder',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       home: const HomeShell(),

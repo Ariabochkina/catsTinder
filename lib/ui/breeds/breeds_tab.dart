@@ -21,11 +21,11 @@ class BreedsTab extends StatelessWidget {
         if (breeds.isEmpty) {
           return switch (catalog.status) {
             CatalogStatus.error => ErrorView(
-              title: 'Породы не загрузились',
-              message: catalog.errorMessage ?? 'Не удалось загрузить породы.',
+              title: 'Breeds did not load',
+              message: catalog.errorMessage ?? 'Could not load breeds.',
               onRetry: catalog.load,
             ),
-            _ => const LoadingView(text: 'Загружаем породы…'),
+            _ => const LoadingView(text: 'Loading breeds…'),
           };
         }
 
@@ -54,7 +54,7 @@ class _BreedTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final subtitle = [
       breed.origin,
-      if (breed.lifeSpan case final years?) '$years лет',
+      if (breed.lifeSpan case final years?) '$years yrs',
     ].nonNulls.join(' · ');
 
     return Material(

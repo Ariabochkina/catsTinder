@@ -1,5 +1,5 @@
 name: kototinder
-description: "Кототиндер - случайные коты, лайки и каталог пород (TheCatAPI)."
+description: "Kototinder - random cats, likes and a breed catalog (TheCatAPI)."
 publish_to: "none"
 version: 1.0.0+1
 
@@ -30,6 +30,12 @@ flutter:
           weight: 700
         - asset: assets/fonts/Onest-ExtraBold.ttf
           weight: 800
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Fraunces-Bold.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: true

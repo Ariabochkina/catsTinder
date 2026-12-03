@@ -64,12 +64,12 @@ class _DeckTabState extends State<DeckTab> {
           ),
           DeckStatus.error => _CardFrame(
             child: ErrorView(
-              title: 'Котик потерялся',
-              message: session.errorMessage ?? 'Не удалось загрузить кота.',
+              title: 'Cat got away',
+              message: session.errorMessage ?? 'Could not load a cat.',
               onRetry: session.retry,
             ),
           ),
-          _ => const _CardFrame(child: LoadingView(text: 'Ищем кота…')),
+          _ => const _CardFrame(child: LoadingView(text: 'Looking for a cat…')),
         };
 
         return Center(
@@ -109,7 +109,7 @@ class _DeckTabState extends State<DeckTab> {
                       ? const Padding(
                           padding: EdgeInsets.only(top: 10),
                           child: Text(
-                            'Вправо - лайк, влево - пропуск',
+                            'Swipe right to like, left to pass',
                             style: TextStyle(
                               color: AppColors.muted,
                               fontSize: 13,

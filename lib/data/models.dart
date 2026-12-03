@@ -54,10 +54,10 @@ class Breed {
 
   /// Короткие характеристики для плиток; темперамент показывается тегами отдельно.
   List<Fact> get facts => [
-    if (origin case final origin?) (label: 'Родина', value: origin),
-    if (lifeSpan case final lifeSpan?) (label: 'Живёт', value: '$lifeSpan лет'),
-    if (coat case final coat?) (label: 'Шерсть', value: coat),
-    if (weightKg case final weightKg?) (label: 'Вес', value: '$weightKg кг'),
+    if (origin case final origin?) (label: 'Origin', value: origin),
+    if (lifeSpan case final lifeSpan?) (label: 'Lives', value: '$lifeSpan yrs'),
+    if (coat case final coat?) (label: 'Coat', value: coat),
+    if (weightKg case final weightKg?) (label: 'Weight', value: '$weightKg kg'),
   ];
 
   List<String> get temperamentTags => [

@@ -64,7 +64,7 @@ class CatSession extends ChangeNotifier {
         FlutterErrorDetails(exception: error, stack: stack),
       );
       _status = DeckStatus.error;
-      _errorMessage = 'Что-то пошло не так. Попробуйте ещё раз.';
+      _errorMessage = 'Something went wrong. Please try again.';
     }
     _notify();
   }

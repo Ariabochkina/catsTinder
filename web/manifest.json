@@ -1,11 +1,11 @@
 {
-    "name": "Кототиндер",
-    "short_name": "Кототиндер",
+    "name": "Kototinder",
+    "short_name": "Kototinder",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#EEF1F4",
     "theme_color": "#E4576B",
-    "description": "Случайные коты, лайки и каталог пород.",
+    "description": "Random cats, likes and a breed catalog.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

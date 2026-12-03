@@ -45,7 +45,7 @@ class BreedCatalog extends ChangeNotifier {
         FlutterErrorDetails(exception: error, stack: stack),
       );
       _status = CatalogStatus.error;
-      _errorMessage = 'Не удалось загрузить породы. Попробуйте ещё раз.';
+      _errorMessage = 'Could not load breeds. Please try again.';
     }
     _notify();
   }

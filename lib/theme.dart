@@ -17,12 +17,17 @@ abstract final class AppRadii {
   static const tile = 16.0;
 }
 
+abstract final class AppFonts {
+  static const ui = 'Onest';
+  static const display = 'Fraunces';
+}
+
 const appShadow = [
   BoxShadow(color: Color(0x1F14181F), blurRadius: 24, offset: Offset(0, 10)),
 ];
 
 ThemeData buildAppTheme() {
-  const family = 'Onest';
+  const family = AppFonts.ui;
   final base = ThemeData(
     useMaterial3: true,
     fontFamily: family,
@@ -40,15 +45,25 @@ ThemeData buildAppTheme() {
   return base.copyWith(
     textTheme: text
         .copyWith(
+          displaySmall: text.displaySmall?.copyWith(
+            fontFamily: AppFonts.display,
+            fontSize: 34,
+            fontWeight: FontWeight.w700,
+            height: 1.05,
+            letterSpacing: -0.6,
+          ),
           headlineMedium: text.headlineMedium?.copyWith(
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            height: 1.1,
-            letterSpacing: -0.5,
+            fontFamily: AppFonts.display,
+            fontSize: 30,
+            fontWeight: FontWeight.w700,
+            height: 1.08,
+            letterSpacing: -0.4,
           ),
           titleMedium: text.titleMedium?.copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
+            fontFamily: AppFonts.display,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.2,
           ),
           bodyLarge: text.bodyLarge?.copyWith(fontSize: 16, height: 1.45),
         )
@@ -65,11 +80,12 @@ ThemeData buildAppTheme() {
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        fontFamily: family,
-        fontSize: 22,
-        fontWeight: FontWeight.w800,
+        fontFamily: AppFonts.display,
+        fontSize: 26,
+        fontWeight: FontWeight.w700,
         color: AppColors.ink,
-        letterSpacing: -0.3,
+        letterSpacing: -0.4,
+        height: 1.1,
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(

@@ -28,7 +28,7 @@ class ActionButtons extends StatelessWidget {
         children: [
           _RoundAction(
             id: SemanticsIds.dislikeButton,
-            label: 'Пропустить',
+            label: 'Pass',
             icon: Icons.close_rounded,
             color: AppColors.pass,
             highlight: progress < 0 ? -progress : 0,
@@ -37,7 +37,7 @@ class ActionButtons extends StatelessWidget {
           const SizedBox(width: 36),
           _RoundAction(
             id: SemanticsIds.likeButton,
-            label: 'Лайк',
+            label: 'Like',
             icon: Icons.favorite_rounded,
             color: AppColors.like,
             highlight: progress > 0 ? progress : 0,

@@ -36,7 +36,7 @@ class _LikeCounterState extends State<LikeCounter>
   Widget build(BuildContext context) {
     return Semantics(
       identifier: SemanticsIds.likeCounter,
-      label: 'Лайков: ${widget.likes}',
+      label: 'Likes: ${widget.likes}',
       liveRegion: true,
       excludeSemantics: true,
       child: ScaleTransition(
@@ -45,7 +45,7 @@ class _LikeCounterState extends State<LikeCounter>
           TweenSequenceItem(tween: Tween(begin: 1.25, end: 1.0), weight: 1),
         ]).animate(CurvedAnimation(parent: _bump, curve: Curves.easeOut)),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(99),
@@ -63,15 +63,17 @@ class _LikeCounterState extends State<LikeCounter>
               const Icon(
                 Icons.favorite_rounded,
                 color: AppColors.like,
-                size: 18,
+                size: 20,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 7),
               Text(
                 '${widget.likes}',
                 key: const Key(SemanticsIds.likeCounter),
                 style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontFamily: AppFonts.display,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),

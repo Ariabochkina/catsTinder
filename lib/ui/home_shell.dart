@@ -48,7 +48,7 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
-        title: _tab == 0 ? const _Brand() : const Text('Породы'),
+        title: _tab == 0 ? const _Brand() : const Text('Breeds'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -78,7 +78,7 @@ class _HomeShellState extends State<HomeShell> {
           const NavigationDestination(
             icon: Icon(Icons.style_outlined),
             selectedIcon: Icon(Icons.style_rounded),
-            label: 'Коты',
+            label: 'Cats',
           ),
           NavigationDestination(
             key: const Key(SemanticsIds.breedsTab),
@@ -90,7 +90,7 @@ class _HomeShellState extends State<HomeShell> {
               icon: Icons.menu_book_rounded,
               onTap: () => _selectTab(1),
             ),
-            label: 'Породы',
+            label: 'Breeds',
           ),
         ],
       ),
@@ -137,7 +137,18 @@ class _Brand extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         const Flexible(
-          child: Text('Кототиндер', overflow: TextOverflow.ellipsis),
+          child: Text(
+            'Kototinder',
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppFonts.display,
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+              height: 1.05,
+              color: AppColors.ink,
+            ),
+          ),
         ),
       ],
     );

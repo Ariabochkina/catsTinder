@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import 'models.dart';
 
-/// Ошибка, которую можно показать пользователю как есть.
+/// User-facing API failure; [userMessage] is safe to show as-is.
 sealed class CatApiException implements Exception {
   const CatApiException(this.userMessage);
   final String userMessage;
@@ -18,47 +18,47 @@ sealed class CatApiException implements Exception {
 final class MissingApiKeyException extends CatApiException {
   const MissingApiKeyException()
     : super(
-        'Приложение собрано без ключа TheCatAPI, поэтому данные с сервера не загрузить.',
+        'Built without a TheCatAPI key, so nothing can be loaded from the server.',
       );
 }
 
 final class NetworkException extends CatApiException {
   const NetworkException()
-    : super('Нет связи с сервером. Проверьте интернет и попробуйте снова.');
+    : super('No connection to the server. Check your internet and try again.');
 }
 
 final class RequestTimeoutException extends CatApiException {
   const RequestTimeoutException()
-    : super('Сервер слишком долго не отвечает. Попробуйте ещё раз.');
+    : super('The server took too long to reply. Please try again.');
 }
 
 final class HttpStatusException extends CatApiException {
   HttpStatusException(int status) : super(_message(status));
 
   static String _message(int status) => switch (status) {
-    401 || 403 => 'TheCatAPI не принял ключ. Проверьте CAT_API_KEY в сборке.',
-    429 => 'Слишком много запросов. Подождите немного и повторите.',
-    >= 500 => 'У сервера котов проблемы ($status). Попробуйте чуть позже.',
-    _ => 'Сервер ответил ошибкой $status. Попробуйте ещё раз.',
+    401 || 403 => 'TheCatAPI rejected the key. Check CAT_API_KEY in the build.',
+    429 => 'Too many requests. Wait a moment and try again.',
+    >= 500 => 'Cat server trouble ($status). Try again in a bit.',
+    _ => 'Server error $status. Please try again.',
   };
 }
 
 final class EmptyResponseException extends CatApiException {
   const EmptyResponseException()
-    : super('Сервер прислал пустой ответ. Попробуйте ещё раз.');
+    : super('The server sent an empty response. Please try again.');
 }
 
 final class NoBreedException extends CatApiException {
   const NoBreedException()
-    : super('Не нашлось кота с указанной породой. Попробуйте ещё раз.');
+    : super('Could not find a cat with a breed. Please try again.');
 }
 
 final class BadDataException extends CatApiException {
   const BadDataException()
-    : super('Сервер прислал непонятные данные. Попробуйте ещё раз.');
+    : super('The server sent data we could not read. Please try again.');
 }
 
-/// Единственное место, где приложение ходит в сеть и разбирает JSON.
+/// Single place that talks to the network and parses JSON.
 class CatApi {
   CatApi({http.Client? client, this.timeout = const Duration(seconds: 10)})
     : _client = client ?? http.Client();
@@ -79,7 +79,7 @@ class CatApi {
       if (json['breeds'] case [final Map<String, dynamic> breedJson, ...]) {
         return _parse(() => CatPhoto.fromJson(json, Breed.fromJson(breedJson)));
       }
-      if (attempt == _attemptsForBreed) throw const NoBreedException();
+      if (attempt >= _attemptsForBreed) throw const NoBreedException();
     }
   }
 
@@ -91,7 +91,7 @@ class CatApi {
       try {
         breeds.add(Breed.fromJson(item));
       } on FormatException {
-        // Одна битая запись не должна прятать остальной каталог.
+        // One bad entry must not hide the rest of the catalog.
         continue;
       }
     }
@@ -118,8 +118,8 @@ class CatApi {
     } on TimeoutException {
       throw const RequestTimeoutException();
     } on Exception {
-      // ClientException, SocketException, HandshakeException - для человека
-      // это одна ситуация: до сервера не достучаться.
+      // ClientException, SocketException, HandshakeException - one case
+      // for the user: the server is unreachable.
       throw const NetworkException();
     }
 

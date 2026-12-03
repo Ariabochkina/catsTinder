@@ -1,0 +1,34 @@
+name: kototinder
+description: "Кототиндер — случайные коты, лайки и каталог пород (TheCatAPI)."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.5.0
+  cached_network_image: ^3.4.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Variable.ttf
+
+flutter_launcher_icons:
+  android: true
+  web:
+    generate: true
+  image_path: assets/icon/app_icon.png
+  adaptive_icon_background: "#E4576B"
+  adaptive_icon_foreground: assets/icon/app_icon.png

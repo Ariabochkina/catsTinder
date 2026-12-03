@@ -7,52 +7,63 @@ class ActionButtons extends StatelessWidget {
   const ActionButtons({
     super.key,
     required this.enabled,
+    required this.dragProgress,
     required this.onPass,
     required this.onLike,
   });
 
   final bool enabled;
+
+  /// Кнопка, к которой тянут карточку, подрастает - как в Tinder.
+  final ValueNotifier<double> dragProgress;
   final VoidCallback onPass;
   final VoidCallback onLike;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _RoundAction(
-          semanticsId: SemanticsIds.dislikeButton,
-          tooltip: 'Пропуск',
-          color: AppColors.pass,
-          icon: Icons.close_rounded,
-          onPressed: enabled ? onPass : null,
-        ),
-        const SizedBox(width: 40),
-        _RoundAction(
-          semanticsId: SemanticsIds.likeButton,
-          tooltip: 'Лайк',
-          color: AppColors.like,
-          icon: Icons.favorite_rounded,
-          onPressed: enabled ? onLike : null,
-        ),
-      ],
+    return ValueListenableBuilder(
+      valueListenable: dragProgress,
+      builder: (context, progress, _) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _RoundAction(
+            id: SemanticsIds.dislikeButton,
+            label: 'Пропустить',
+            icon: Icons.close_rounded,
+            color: AppColors.pass,
+            highlight: progress < 0 ? -progress : 0,
+            onPressed: enabled ? onPass : null,
+          ),
+          const SizedBox(width: 36),
+          _RoundAction(
+            id: SemanticsIds.likeButton,
+            label: 'Лайк',
+            icon: Icons.favorite_rounded,
+            color: AppColors.like,
+            highlight: progress > 0 ? progress : 0,
+            onPressed: enabled ? onLike : null,
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _RoundAction extends StatefulWidget {
   const _RoundAction({
-    required this.semanticsId,
-    required this.tooltip,
-    required this.color,
+    required this.id,
+    required this.label,
     required this.icon,
+    required this.color,
+    required this.highlight,
     required this.onPressed,
   });
 
-  final String semanticsId;
-  final String tooltip;
-  final Color color;
+  final String id;
+  final String label;
   final IconData icon;
+  final Color color;
+  final double highlight;
   final VoidCallback? onPressed;
 
   @override
@@ -60,56 +71,43 @@ class _RoundAction extends StatefulWidget {
 }
 
 class _RoundActionState extends State<_RoundAction> {
-  double _scale = 1;
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
+    final h = widget.highlight;
+    final iconColor = enabled
+        ? Color.lerp(widget.color, Colors.white, h)
+        : AppColors.muted.withValues(alpha: 0.35);
+    final fill = Color.lerp(AppColors.surface, widget.color, h);
+
     return Semantics(
-      identifier: widget.semanticsId,
+      identifier: widget.id,
       button: true,
-      label: widget.tooltip,
+      enabled: enabled,
+      label: widget.label,
+      onTap: widget.onPressed,
+      excludeSemantics: true,
       child: Tooltip(
-        message: widget.tooltip,
-        child: GestureDetector(
-          onTapDown: enabled ? (_) => setState(() => _scale = 0.92) : null,
-          onTapUp: enabled
-              ? (_) {
-                  setState(() => _scale = 1);
-                  widget.onPressed?.call();
-                }
-              : null,
-          onTapCancel: enabled ? () => setState(() => _scale = 1) : null,
-          child: AnimatedScale(
-            scale: _scale,
-            duration: const Duration(milliseconds: 90),
-            child: Container(
-              key: Key(widget.semanticsId),
-              width: 68,
-              height: 68,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.surface,
-                border: Border.all(
-                  color: enabled
-                      ? widget.color.withValues(alpha: 0.35)
-                      : AppColors.muted.withValues(alpha: 0.2),
-                  width: 2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Icon(
-                widget.icon,
-                size: 32,
-                color: enabled
-                    ? widget.color
-                    : AppColors.muted.withValues(alpha: 0.4),
+        message: widget.label,
+        child: AnimatedScale(
+          scale: _pressed ? 0.9 : 1 + 0.12 * h,
+          duration: const Duration(milliseconds: 110),
+          child: Material(
+            key: Key(widget.id),
+            color: fill,
+            shape: const CircleBorder(),
+            elevation: enabled ? 4 : 0,
+            shadowColor: const Color(0x3314181F),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: widget.onPressed,
+              onHighlightChanged: (value) => setState(() => _pressed = value),
+              child: SizedBox(
+                width: 66,
+                height: 66,
+                child: Icon(widget.icon, size: 34, color: iconColor),
               ),
             ),
           ),

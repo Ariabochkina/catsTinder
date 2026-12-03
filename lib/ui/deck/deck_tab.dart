@@ -1,97 +1,199 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../data/models.dart';
 import '../../state/cat_session.dart';
 import '../../theme.dart';
-import '../cat_detail_page.dart';
-import '../widgets/error_panel.dart';
+import '../breed_details_page.dart';
+import '../widgets/status_views.dart';
 import 'action_buttons.dart';
 import 'swipeable_cat_card.dart';
 
-class DeckTab extends StatelessWidget {
+class DeckTab extends StatefulWidget {
   const DeckTab({super.key, required this.session});
 
   final CatSession session;
 
-  void _openDetails(BuildContext context) {
-    final photo = session.current;
-    if (photo == null) return;
+  @override
+  State<DeckTab> createState() => _DeckTabState();
+}
+
+class _DeckTabState extends State<DeckTab> {
+  final _swipe = SwipeController();
+  final _dragProgress = ValueNotifier<double>(0);
+  bool _showHint = true;
+
+  @override
+  void dispose() {
+    _dragProgress.dispose();
+    super.dispose();
+  }
+
+  void _onSwiped(SwipeDirection direction) {
+    HapticFeedback.selectionClick();
+    if (_showHint) setState(() => _showHint = false);
+    switch (direction) {
+      case SwipeDirection.right:
+        widget.session.like();
+      case SwipeDirection.left:
+        widget.session.skip();
+    }
+  }
+
+  void _openDetails(CatPhoto photo) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => CatDetailPage(photo: photo)),
+      MaterialPageRoute<void>(builder: (_) => BreedDetailsPage.ofCat(photo)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: session,
+      listenable: widget.session,
       builder: (context, _) {
-        final enabled =
-            session.status == CatSessionStatus.ready && !session.isBusy;
+        final session = widget.session;
         final photo = session.current;
 
-        Widget body;
-        if (session.status == CatSessionStatus.loading && photo == null) {
-          body = const Center(child: CircularProgressIndicator());
-        } else if (session.status == CatSessionStatus.error && photo == null) {
-          body = ErrorPanel(
-            message: session.errorMessage ?? 'Не удалось загрузить кота.',
-            onRetry: session.retry,
-          );
-        } else if (photo != null) {
-          body = Column(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      AnimatedOpacity(
-                        opacity: session.status == CatSessionStatus.loading
-                            ? 0.55
-                            : 1,
-                        duration: const Duration(milliseconds: 180),
-                        child: SwipeableCatCard(
-                          photo: photo,
-                          enabled: enabled,
-                          onLike: session.like,
-                          onPass: session.skip,
-                          onOpenDetails: () => _openDetails(context),
-                        ),
-                      ),
-                      if (session.status == CatSessionStatus.error)
+        final Widget card = switch (session.status) {
+          DeckStatus.ready when photo != null => SwipeableCatCard(
+            photo: photo,
+            controller: _swipe,
+            dragProgress: _dragProgress,
+            onSwiped: _onSwiped,
+            onOpenDetails: () => _openDetails(photo),
+          ),
+          DeckStatus.error => _CardFrame(
+            child: ErrorView(
+              title: 'Котик потерялся',
+              message: session.errorMessage ?? 'Не удалось загрузить кота.',
+              onRetry: session.retry,
+            ),
+          ),
+          _ => const _CardFrame(child: LoadingView(text: 'Ищем кота…')),
+        };
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
                         Positioned.fill(
-                          child: Material(
-                            color: AppColors.mist.withValues(alpha: 0.92),
-                            borderRadius: BorderRadius.circular(20),
-                            child: ErrorPanel(
-                              message:
-                                  session.errorMessage ??
-                                  'Не удалось загрузить следующего кота.',
-                              onRetry: session.retry,
-                            ),
+                          child: _BackCard(dragProgress: _dragProgress),
+                        ),
+                        Positioned.fill(
+                          child: _Appear(
+                            key: ValueKey((session.status, photo?.id)),
+                            child: card,
                           ),
                         ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: ActionButtons(
-                  enabled: enabled,
-                  onPass: session.skip,
-                  onLike: session.like,
+                const SizedBox(height: 16),
+                ActionButtons(
+                  enabled: session.canAct,
+                  dragProgress: _dragProgress,
+                  onPass: () => _swipe.fling(SwipeDirection.left),
+                  onLike: () => _swipe.fling(SwipeDirection.right),
                 ),
-              ),
-            ],
-          );
-        } else {
-          body = const Center(child: CircularProgressIndicator());
-        }
-
-        return body;
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 250),
+                  child: _showHint
+                      ? const Padding(
+                          padding: EdgeInsets.only(top: 10),
+                          child: Text(
+                            'Вправо - лайк, влево - пропуск',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 13,
+                            ),
+                          ),
+                        )
+                      : const SizedBox(width: double.infinity),
+                ),
+                const SizedBox(height: 14),
+              ],
+            ),
+          ),
+        );
       },
+    );
+  }
+}
+
+class _CardFrame extends StatelessWidget {
+  const _CardFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        boxShadow: appShadow,
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Карточка "следующего" кота под текущей - даёт ощущение колоды.
+class _BackCard extends StatelessWidget {
+  const _BackCard({required this.dragProgress});
+
+  final ValueNotifier<double> dragProgress;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: dragProgress,
+      builder: (context, progress, child) {
+        final t = progress.abs();
+        return Transform.translate(
+          offset: Offset(0, 12 * (1 - t)),
+          child: Transform.scale(
+            scale: 0.94 + 0.06 * t,
+            alignment: Alignment.bottomCenter,
+            child: child,
+          ),
+        );
+      },
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(AppRadii.card),
+        ),
+      ),
+    );
+  }
+}
+
+/// Мягкое появление новой карточки или нового состояния.
+class _Appear extends StatelessWidget {
+  const _Appear({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.scale(scale: 0.96 + 0.04 * t, child: child),
+      ),
+      child: child,
     );
   }
 }

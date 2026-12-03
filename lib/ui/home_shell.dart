@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../data/cat_api.dart';
 import '../state/breed_catalog.dart';
 import '../state/cat_session.dart';
 import '../theme.dart';
 import 'breeds/breeds_tab.dart';
 import 'deck/deck_tab.dart';
+import 'deck/like_counter.dart';
 import 'widgets/semantics_ids.dart';
 
+/// Владелец состояния приложения: живёт всё время работы, поэтому смена
+/// вкладки и переход в детали не сбрасывают кота, счётчик и породы.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -15,15 +19,14 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  late final CatSession _session;
-  late final BreedCatalog _catalog;
-  int _tabIndex = 0;
+  final _api = CatApi();
+  late final _session = CatSession(_api);
+  late final _catalog = BreedCatalog(_api);
+  int _tab = 0;
 
   @override
   void initState() {
     super.initState();
-    _session = CatSession();
-    _catalog = BreedCatalog();
     _session.start();
   }
 
@@ -31,75 +34,112 @@ class _HomeShellState extends State<HomeShell> {
   void dispose() {
     _session.dispose();
     _catalog.dispose();
+    _api.dispose();
     super.dispose();
+  }
+
+  void _selectTab(int index) {
+    setState(() => _tab = index);
+    if (index == 1) _catalog.ensureLoaded();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.mist,
       appBar: AppBar(
-        title: const Text('Кототиндер'),
+        titleSpacing: 20,
+        title: _tab == 0 ? const _Brand() : const Text('Породы'),
         actions: [
-          ListenableBuilder(
-            listenable: _session,
-            builder: (context, _) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: Semantics(
-                  identifier: SemanticsIds.likeCounter,
-                  liveRegion: true,
-                  child: Center(
-                    child: Text(
-                      '♥ ${_session.likeCount}',
-                      key: const Key(SemanticsIds.likeCounter),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                        color: AppColors.like,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: ListenableBuilder(
+                listenable: _session,
+                builder: (context, _) => LikeCounter(likes: _session.likes),
+              ),
+            ),
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _tabIndex,
-        children: [
-          DeckTab(session: _session),
-          BreedsTab(catalog: _catalog),
-        ],
+      body: SafeArea(
+        top: false,
+        child: IndexedStack(
+          index: _tab,
+          children: [
+            DeckTab(session: _session),
+            BreedsTab(catalog: _catalog),
+          ],
+        ),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: (index) {
-          setState(() => _tabIndex = index);
-          if (index == 1) {
-            _catalog.ensureLoaded();
-          }
-        },
+        selectedIndex: _tab,
+        onDestinationSelected: _selectTab,
         destinations: [
           const NavigationDestination(
-            icon: Icon(Icons.pets_outlined),
-            selectedIcon: Icon(Icons.pets),
+            icon: Icon(Icons.style_outlined),
+            selectedIcon: Icon(Icons.style_rounded),
             label: 'Коты',
           ),
           NavigationDestination(
             key: const Key(SemanticsIds.breedsTab),
-            icon: Semantics(
-              identifier: SemanticsIds.breedsTab,
-              button: true,
-              label: 'Породы',
-              child: const Icon(Icons.menu_book_outlined),
+            icon: _BreedsTabIcon(
+              icon: Icons.menu_book_outlined,
+              onTap: () => _selectTab(1),
             ),
-            selectedIcon: const Icon(Icons.menu_book),
+            selectedIcon: _BreedsTabIcon(
+              icon: Icons.menu_book_rounded,
+              onTap: () => _selectTab(1),
+            ),
             label: 'Породы',
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Метка `breeds_tab` вместе с действием, чтобы автопроверка могла нажать её
+/// по identifier, а не только по координатам.
+class _BreedsTabIcon extends StatelessWidget {
+  const _BreedsTabIcon({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      identifier: SemanticsIds.breedsTab,
+      button: true,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Icon(icon),
+    );
+  }
+}
+
+class _Brand extends StatelessWidget {
+  const _Brand();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 30,
+          height: 30,
+          decoration: const BoxDecoration(
+            color: AppColors.like,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(Icons.pets_rounded, color: Colors.white, size: 18),
+        ),
+        const SizedBox(width: 10),
+        const Flexible(
+          child: Text('Кототиндер', overflow: TextOverflow.ellipsis),
+        ),
+      ],
     );
   }
 }

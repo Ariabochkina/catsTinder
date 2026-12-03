@@ -1,105 +1,150 @@
 import 'package:flutter/material.dart';
 
+import '../../data/models.dart';
 import '../../state/breed_catalog.dart';
 import '../../theme.dart';
-import '../widgets/error_panel.dart';
-import 'breed_detail_page.dart';
+import '../breed_details_page.dart';
+import '../widgets/cat_image.dart';
+import '../widgets/status_views.dart';
 
-class BreedsTab extends StatefulWidget {
+class BreedsTab extends StatelessWidget {
   const BreedsTab({super.key, required this.catalog});
 
   final BreedCatalog catalog;
 
   @override
-  State<BreedsTab> createState() => _BreedsTabState();
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: catalog,
+      builder: (context, _) {
+        final breeds = catalog.breeds;
+        if (breeds.isEmpty) {
+          return switch (catalog.status) {
+            CatalogStatus.error => ErrorView(
+              title: 'Породы не загрузились',
+              message: catalog.errorMessage ?? 'Не удалось загрузить породы.',
+              onRetry: catalog.load,
+            ),
+            _ => const LoadingView(text: 'Загружаем породы…'),
+          };
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              itemCount: breeds.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, index) => _BreedTile(breed: breeds[index]),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
-class _BreedsTabState extends State<BreedsTab> {
-  @override
-  void initState() {
-    super.initState();
-    widget.catalog.ensureLoaded();
-  }
+class _BreedTile extends StatelessWidget {
+  const _BreedTile({required this.breed});
+
+  final Breed breed;
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.catalog,
-      builder: (context, _) {
-        final catalog = widget.catalog;
-        switch (catalog.status) {
-          case BreedCatalogStatus.initial:
-          case BreedCatalogStatus.loading:
-            return const Center(child: CircularProgressIndicator());
-          case BreedCatalogStatus.error:
-            return ErrorPanel(
-              message: catalog.errorMessage ?? 'Не удалось загрузить породы.',
-              onRetry: catalog.reload,
-            );
-          case BreedCatalogStatus.ready:
-            return ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: catalog.breeds.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final breed = catalog.breeds[index];
-                return Material(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => BreedDetailPage(breed: breed),
-                        ),
-                      );
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  breed.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                if (breed.origin != null &&
-                                    breed.origin!.isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    breed.origin!,
-                                    style: const TextStyle(
-                                      color: AppColors.muted,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          const Icon(
-                            Icons.chevron_right_rounded,
-                            color: AppColors.muted,
-                          ),
-                        ],
+    final subtitle = [
+      breed.origin,
+      if (breed.lifeSpan case final years?) '$years лет',
+    ].nonNulls.join(' · ');
+
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadii.tile),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadii.tile),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => BreedDetailsPage(
+              breed: breed,
+              imageUrl: breed.imageUrl,
+              heroTag: BreedDetailsPage.breedHeroTag(breed),
+            ),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              _Thumbnail(breed: breed),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      breed.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
+                    if (subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({required this.breed});
+
+  final Breed breed;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = breed.imageUrl;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox.square(
+        dimension: 56,
+        child: url == null
+            ? ColoredBox(
+                color: AppColors.likeSoft,
+                child: Center(
+                  child: Text(
+                    breed.name.characters.first.toUpperCase(),
+                    style: const TextStyle(
+                      color: AppColors.likeDeep,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                );
-              },
-            );
-        }
-      },
+                ),
+              )
+            : Hero(
+                tag: BreedDetailsPage.breedHeroTag(breed),
+                child: CatImage(url: url, compact: true),
+              ),
+      ),
     );
   }
 }

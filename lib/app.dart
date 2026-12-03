@@ -11,7 +11,7 @@ class KototinderApp extends StatelessWidget {
     return MaterialApp(
       title: 'Кототиндер',
       debugShowCheckedModeBanner: false,
-      theme: buildKototinderTheme(),
+      theme: buildAppTheme(),
       home: const HomeShell(),
     );
   }

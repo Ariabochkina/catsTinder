@@ -1,26 +1,38 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
 import '../../theme.dart';
+import '../breed_details_page.dart';
+import '../widgets/cat_image.dart';
 import '../widgets/semantics_ids.dart';
 
-typedef CatSwipeAction = void Function();
+enum SwipeDirection { left, right }
+
+/// Даёт кнопкам запустить ту же анимацию вылета, что и жест.
+class SwipeController {
+  _SwipeableCatCardState? _card;
+
+  void fling(SwipeDirection direction) => _card?._fling(direction);
+}
 
 class SwipeableCatCard extends StatefulWidget {
   const SwipeableCatCard({
     super.key,
     required this.photo,
-    required this.enabled,
-    required this.onLike,
-    required this.onPass,
+    required this.controller,
+    required this.dragProgress,
+    required this.onSwiped,
     required this.onOpenDetails,
   });
 
   final CatPhoto photo;
-  final bool enabled;
-  final CatSwipeAction onLike;
-  final CatSwipeAction onPass;
+  final SwipeController controller;
+
+  /// -1 (пропуск) ... 1 (лайк): насколько карточка утянута к решению.
+  final ValueNotifier<double> dragProgress;
+
+  /// Вызывается один раз, когда карточка улетела за край.
+  final ValueChanged<SwipeDirection> onSwiped;
   final VoidCallback onOpenDetails;
 
   @override
@@ -29,201 +41,294 @@ class SwipeableCatCard extends StatefulWidget {
 
 class _SwipeableCatCardState extends State<SwipeableCatCard>
     with SingleTickerProviderStateMixin {
-  Offset _offset = Offset.zero;
-  late final AnimationController _resetController;
-  Animation<Offset>? _resetAnimation;
+  static const _decisionDistance = 110.0;
+  static const _flingVelocity = 900.0;
 
-  static const _threshold = 110.0;
+  late final AnimationController _motion = AnimationController(vsync: this)
+    ..addListener(_onTick);
+
+  Offset _offset = Offset.zero;
+  Offset _from = Offset.zero;
+  Offset _to = Offset.zero;
+  Curve _curve = Curves.easeOut;
+  double _width = 360;
+  bool _leaving = false;
+
+  double get _progress =>
+      (_offset.dx / _decisionDistance).clamp(-1.0, 1.0).toDouble();
 
   @override
   void initState() {
     super.initState();
-    _resetController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 180),
-    );
+    widget.controller._card = this;
   }
 
   @override
-  void didUpdateWidget(covariant SwipeableCatCard oldWidget) {
+  void didUpdateWidget(SwipeableCatCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.photo.id != widget.photo.id) {
-      _offset = Offset.zero;
+    if (oldWidget.controller != widget.controller) {
+      if (oldWidget.controller._card == this) oldWidget.controller._card = null;
+      widget.controller._card = this;
     }
   }
 
   @override
   void dispose() {
-    _resetController.dispose();
+    if (widget.controller._card == this) widget.controller._card = null;
+    _motion.dispose();
     super.dispose();
   }
 
-  void _onDragUpdate(DragUpdateDetails details) {
-    if (!widget.enabled) return;
+  void _onTick() {
     setState(() {
-      _offset += details.delta;
+      _offset = _from + (_to - _from) * _curve.transform(_motion.value);
     });
+    widget.dragProgress.value = _progress;
   }
 
-  void _onDragEnd(DragEndDetails details) {
-    if (!widget.enabled) return;
-    if (_offset.dx >= _threshold) {
-      widget.onLike();
-      setState(() => _offset = Offset.zero);
-      return;
+  void _onPanStart(DragStartDetails details) {
+    if (_leaving) return;
+    _motion.stop();
+  }
+
+  void _onPanUpdate(DragUpdateDetails details) {
+    if (_leaving) return;
+    setState(() => _offset += details.delta);
+    widget.dragProgress.value = _progress;
+  }
+
+  void _onPanEnd(DragEndDetails details) {
+    if (_leaving) return;
+    final dx = _offset.dx;
+    final vx = details.velocity.pixelsPerSecond.dx;
+    if (dx >= _decisionDistance || (vx > _flingVelocity && dx > 24)) {
+      _fling(SwipeDirection.right);
+    } else if (dx <= -_decisionDistance || (vx < -_flingVelocity && dx < -24)) {
+      _fling(SwipeDirection.left);
+    } else {
+      _animateTo(Offset.zero, 320, Curves.easeOutBack);
     }
-    if (_offset.dx <= -_threshold) {
-      widget.onPass();
-      setState(() => _offset = Offset.zero);
-      return;
-    }
-    _resetAnimation = Tween<Offset>(
-      begin: _offset,
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _resetController, curve: Curves.easeOut));
-    _resetController.forward(from: 0).whenComplete(() {
-      if (mounted) setState(() => _offset = Offset.zero);
-    });
-    _resetAnimation!.addListener(() {
-      if (mounted) setState(() => _offset = _resetAnimation!.value);
-    });
+  }
+
+  void _openDetails() {
+    if (!_leaving) widget.onOpenDetails();
+  }
+
+  Future<void> _fling(SwipeDirection direction) async {
+    if (_leaving) return;
+    _leaving = true;
+    final sign = direction == SwipeDirection.right ? 1.0 : -1.0;
+    await _animateTo(
+      Offset(sign * _width * 1.5, _offset.dy + 40),
+      240,
+      Curves.easeIn,
+    );
+    if (!mounted) return;
+    widget.dragProgress.value = 0;
+    widget.onSwiped(direction);
+  }
+
+  Future<void> _animateTo(Offset target, int millis, Curve curve) {
+    _from = _offset;
+    _to = target;
+    _curve = curve;
+    _motion.duration = Duration(milliseconds: millis);
+    return _motion.forward(from: 0);
   }
 
   @override
   Widget build(BuildContext context) {
-    final progress = (_offset.dx / _threshold).clamp(-1.0, 1.0);
-    final angle = progress * 0.12;
-    final likeOpacity = progress > 0 ? progress : 0.0;
-    final passOpacity = progress < 0 ? -progress : 0.0;
+    final progress = _progress;
+    final photo = widget.photo;
 
-    return GestureDetector(
-      onTap: widget.enabled ? widget.onOpenDetails : null,
-      onHorizontalDragUpdate: _onDragUpdate,
-      onHorizontalDragEnd: _onDragEnd,
-      child: Transform.translate(
-        offset: _offset,
-        child: Transform.rotate(
-          angle: angle,
-          child: Semantics(
-            identifier: SemanticsIds.catCard,
-            button: true,
-            label: 'Карточка кота, ${widget.photo.breed.name}',
-            child: KeyedSubtree(
-              key: const Key(SemanticsIds.catCard),
-              child: AspectRatio(
-                aspectRatio: 3 / 4,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.12),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _width = constraints.maxWidth;
+        return Semantics(
+          key: const Key(SemanticsIds.catCard),
+          identifier: SemanticsIds.catCard,
+          button: true,
+          label: 'Кот породы ${photo.breed.name}. Открыть подробности',
+          onTap: _openDetails,
+          child: GestureDetector(
+            excludeFromSemantics: true,
+            onTap: _openDetails,
+            onPanStart: _onPanStart,
+            onPanUpdate: _onPanUpdate,
+            onPanEnd: _onPanEnd,
+            child: Transform.translate(
+              offset: _offset,
+              child: Transform.rotate(
+                angle: _offset.dx / _width * 0.35,
+                alignment: Alignment.bottomCenter,
+                child: _CardFace(photo: photo, progress: progress),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CardFace extends StatelessWidget {
+  const _CardFace({required this.photo, required this.progress});
+
+  final CatPhoto photo;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final breed = photo.breed;
+    final tags = breed.temperamentTags.take(3);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        boxShadow: appShadow,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Hero(
+              tag: BreedDetailsPage.catHeroTag(photo),
+              child: CatImage(url: photo.url),
+            ),
+            const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Color(0xCC0B0E13)],
+                    stops: [0.5, 1],
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Stack(
-                      fit: StackFit.expand,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 20,
+              right: 16,
+              bottom: 20,
+              child: IgnorePointer(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        CachedNetworkImage(
-                          imageUrl: widget.photo.url,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => const ColoredBox(
-                            color: Color(0xFFE4E8ED),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                              ),
-                            ),
-                          ),
-                          errorWidget: (context, url, error) => ColoredBox(
-                            color: const Color(0xFFE4E8ED),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.broken_image_outlined,
-                                  size: 40,
-                                  color: AppColors.muted,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Фото не загрузилось',
-                                  style: TextStyle(color: AppColors.muted),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.transparent,
-                                Colors.transparent,
-                                Color(0x99000000),
-                              ],
-                              stops: [0, 0.55, 1],
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 16,
-                          right: 16,
-                          bottom: 18,
+                        Expanded(
                           child: Semantics(
                             identifier: SemanticsIds.catBreedName,
                             child: Text(
-                              widget.photo.breed.name,
+                              breed.name,
                               key: const Key(SemanticsIds.catBreedName),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w600,
-                                height: 1.15,
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
+                                height: 1.1,
+                                letterSpacing: -0.5,
                               ),
                             ),
                           ),
                         ),
-                        Positioned(
-                          top: 20,
-                          left: 18,
-                          child: Opacity(
-                            opacity: passOpacity,
-                            child: _Stamp(
-                              label: 'ПРОПУСК',
-                              color: AppColors.stampPass,
-                              rotate: -0.2,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          top: 20,
-                          right: 18,
-                          child: Opacity(
-                            opacity: likeOpacity,
-                            child: _Stamp(
-                              label: 'ЛАЙК',
-                              color: AppColors.stampLike,
-                              rotate: 0.2,
-                            ),
-                          ),
+                        const SizedBox(width: 12),
+                        const Icon(
+                          Icons.info_rounded,
+                          color: Colors.white,
+                          size: 28,
                         ),
                       ],
                     ),
-                  ),
+                    if (breed.origin case final origin?) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.place_rounded,
+                            size: 16,
+                            color: Colors.white70,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              origin,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (tags.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [for (final tag in tags) _GlassTag(tag)],
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
-          ),
+            Positioned(
+              top: 24,
+              left: 20,
+              child: _Stamp(
+                label: 'ЛАЙК',
+                color: AppColors.like,
+                angle: -0.22,
+                opacity: progress > 0 ? progress : 0,
+              ),
+            ),
+            Positioned(
+              top: 24,
+              right: 20,
+              child: _Stamp(
+                label: 'НЕТ',
+                color: Colors.white,
+                angle: 0.22,
+                opacity: progress < 0 ? -progress : 0,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassTag extends StatelessWidget {
+  const _GlassTag(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -234,30 +339,37 @@ class _Stamp extends StatelessWidget {
   const _Stamp({
     required this.label,
     required this.color,
-    required this.rotate,
+    required this.angle,
+    required this.opacity,
   });
 
   final String label;
   final Color color;
-  final double rotate;
+  final double angle;
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: rotate,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          border: Border.all(color: color, width: 3),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-            letterSpacing: 1.2,
+    return IgnorePointer(
+      child: Opacity(
+        opacity: opacity,
+        child: Transform.rotate(
+          angle: angle,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              border: Border.all(color: color, width: 4),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2,
+              ),
+            ),
           ),
         ),
       ),

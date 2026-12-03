@@ -35,7 +35,7 @@ flutter run -d chrome --dart-define=CAT_API_KEY=test --dart-define=CAT_API_BASE_
 | E7 | `--mode bad_image` |
 | E8 | сборка без `CAT_API_KEY`; `--mode forbidden` для неверного ключа |
 | E9 | `--mode slow`: лайк, сразу тап по вкладке "Породы" и обратно; смотреть консоль |
-| E10 | загрузить породы на `ok`, перезапустить mock в `http500`, потянуть список вниз |
+| E10 | загрузить породы на `ok`, перезапустить mock в `http500`, лайкнуть кота, вернуться на "Породы" |
 
 ## Журнал
 

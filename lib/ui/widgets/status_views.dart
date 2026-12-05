@@ -35,17 +35,16 @@ class _LoadingViewState extends State<LoadingView>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FadeTransition(
-              opacity: Tween(begin: 0.35, end: 1.0).animate(_pulse),
-              child: ScaleTransition(
-                scale: Tween(begin: 0.9, end: 1.05).animate(_pulse),
-                child: const Icon(
-                  Icons.pets_rounded,
-                  size: 48,
-                  color: AppColors.like,
+            if (MediaQuery.disableAnimationsOf(context))
+              const _LoadingPaw()
+            else
+              FadeTransition(
+                opacity: Tween(begin: 0.35, end: 1.0).animate(_pulse),
+                child: ScaleTransition(
+                  scale: Tween(begin: 0.9, end: 1.05).animate(_pulse),
+                  child: const _LoadingPaw(),
                 ),
               ),
-            ),
             const SizedBox(height: 14),
             Text(
               widget.text,
@@ -59,6 +58,17 @@ class _LoadingViewState extends State<LoadingView>
       ),
     );
   }
+}
+
+class _LoadingPaw extends StatelessWidget {
+  const _LoadingPaw();
+
+  @override
+  Widget build(BuildContext context) => const CircleAvatar(
+    radius: 34,
+    backgroundColor: AppColors.likeSoft,
+    child: Icon(Icons.pets_rounded, size: 34, color: AppColors.likeDeep),
+  );
 }
 
 class ErrorView extends StatelessWidget {

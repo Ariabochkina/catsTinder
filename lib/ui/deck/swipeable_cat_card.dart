@@ -288,7 +288,7 @@ class _CardFace extends StatelessWidget {
               left: 20,
               child: _Stamp(
                 label: 'LIKE',
-                color: AppColors.like,
+                color: AppColors.likeDeep,
                 angle: -0.22,
                 opacity: progress > 0 ? progress : 0,
               ),
@@ -298,7 +298,7 @@ class _CardFace extends StatelessWidget {
               right: 20,
               child: _Stamp(
                 label: 'NOPE',
-                color: Colors.white,
+                color: AppColors.ink,
                 angle: 0.22,
                 opacity: progress < 0 ? -progress : 0,
               ),
@@ -356,19 +356,25 @@ class _Stamp extends StatelessWidget {
         opacity: opacity,
         child: Transform.rotate(
           angle: angle,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              border: Border.all(color: color, width: 4),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 30,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 2,
+          child: SizedBox(
+            width: 96,
+            height: 83,
+            child: CustomPaint(
+              painter: _PawPrint(color),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(13, 30, 13, 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: AppColors.surface,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -376,4 +382,44 @@ class _Stamp extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PawPrint extends CustomPainter {
+  const _PawPrint(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (final (x, y, angle) in [
+      (11.0, 29.0, -0.5),
+      (33.0, 14.0, -0.18),
+      (63.0, 14.0, 0.18),
+      (85.0, 29.0, 0.5),
+    ]) {
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(angle);
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: 20, height: 25),
+        paint,
+      );
+      canvas.restore();
+    }
+
+    final pad = Path()
+      ..moveTo(48, 30)
+      ..cubicTo(62, 30, 65, 40, 78, 50)
+      ..cubicTo(94, 65, 84, 83, 68, 81)
+      ..cubicTo(59, 80, 55, 77, 48, 77)
+      ..cubicTo(41, 77, 37, 80, 28, 81)
+      ..cubicTo(12, 83, 2, 65, 18, 50)
+      ..cubicTo(31, 40, 34, 30, 48, 30)
+      ..close();
+    canvas.drawPath(pad, paint);
+  }
+
+  @override
+  bool shouldRepaint(_PawPrint oldDelegate) => oldDelegate.color != color;
 }

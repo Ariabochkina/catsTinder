@@ -5,9 +5,10 @@ import '../widgets/semantics_ids.dart';
 
 /// Счётчик лайков в шапке; при каждом новом лайке коротко подпрыгивает.
 class LikeCounter extends StatefulWidget {
-  const LikeCounter({super.key, required this.likes});
+  const LikeCounter({super.key, required this.likes, required this.onPressed});
 
   final int likes;
+  final VoidCallback onPressed;
 
   @override
   State<LikeCounter> createState() => _LikeCounterState();
@@ -37,6 +38,9 @@ class _LikeCounterState extends State<LikeCounter>
     return Semantics(
       identifier: SemanticsIds.likeCounter,
       label: 'Likes: ${widget.likes}',
+      hint: 'Open liked cats',
+      button: true,
+      onTap: widget.onPressed,
       liveRegion: true,
       excludeSemantics: true,
       child: ScaleTransition(
@@ -44,18 +48,12 @@ class _LikeCounterState extends State<LikeCounter>
           TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.25), weight: 1),
           TweenSequenceItem(tween: Tween(begin: 1.25, end: 1.0), weight: 1),
         ]).animate(CurvedAnimation(parent: _bump, curve: Curves.easeOut)),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(99),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1414181F),
-                blurRadius: 10,
-                offset: Offset(0, 3),
-              ),
-            ],
+        child: TextButton(
+          onPressed: widget.onPressed,
+          style: TextButton.styleFrom(
+            backgroundColor: AppColors.surface,
+            foregroundColor: AppColors.ink,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

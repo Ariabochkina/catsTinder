@@ -5,7 +5,7 @@ import '../data/models.dart';
 
 enum DeckStatus { loading, ready, error }
 
-/// Текущий кот и счётчик лайков. Меняются только через [like], [skip] и [retry].
+/// Текущий кот и лайки за время сессии.
 ///
 /// Замок от двойного действия - сам статус: действовать можно только в
 /// [DeckStatus.ready], а загрузка следующего кота сразу переводит в
@@ -16,14 +16,15 @@ class CatSession extends ChangeNotifier {
   final CatApi _api;
 
   CatPhoto? _current;
-  int _likes = 0;
+  final _likedCats = <String, CatPhoto>{};
   DeckStatus _status = DeckStatus.loading;
   String? _errorMessage;
   bool _disposed = false;
 
   /// Кот на экране; есть только в [DeckStatus.ready].
   CatPhoto? get current => _current;
-  int get likes => _likes;
+  int get likes => _likedCats.length;
+  List<CatPhoto> get likedCats => _likedCats.values.toList().reversed.toList();
   DeckStatus get status => _status;
   String? get errorMessage => _errorMessage;
   bool get canAct => _status == DeckStatus.ready;
@@ -31,9 +32,14 @@ class CatSession extends ChangeNotifier {
   Future<void> start() => _loadNext();
 
   Future<void> like() async {
-    if (!canAct) return;
-    _likes += 1;
+    final photo = _current;
+    if (!canAct || photo == null) return;
+    _likedCats.putIfAbsent(photo.id, () => photo);
     await _loadNext();
+  }
+
+  void unlike(String photoId) {
+    if (_likedCats.remove(photoId) != null) _notify();
   }
 
   Future<void> skip() async {

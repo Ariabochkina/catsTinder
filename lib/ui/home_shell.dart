@@ -7,6 +7,7 @@ import '../theme.dart';
 import 'breeds/breeds_tab.dart';
 import 'deck/deck_tab.dart';
 import 'deck/like_counter.dart';
+import 'likes_tab.dart';
 import 'widgets/semantics_ids.dart';
 
 /// Владелец состояния приложения: живёт всё время работы, поэтому смена
@@ -19,10 +20,13 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  static const _cats = 0;
+  static const _likes = 1;
+  static const _breeds = 2;
   final _api = CatApi();
   late final _session = CatSession(_api);
   late final _catalog = BreedCatalog(_api);
-  int _tab = 0;
+  int _tab = _cats;
 
   @override
   void initState() {
@@ -40,7 +44,7 @@ class _HomeShellState extends State<HomeShell> {
 
   void _selectTab(int index) {
     setState(() => _tab = index);
-    if (index == 1) _catalog.ensureLoaded();
+    if (index == _breeds) _catalog.ensureLoaded();
   }
 
   @override
@@ -48,14 +52,21 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
-        title: _tab == 0 ? const _Brand() : const Text('Breeds'),
+        title: switch (_tab) {
+          _cats => const _Brand(),
+          _likes => const Text('Likes'),
+          _ => const Text('Breeds'),
+        },
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
               child: ListenableBuilder(
                 listenable: _session,
-                builder: (context, _) => LikeCounter(likes: _session.likes),
+                builder: (context, _) => LikeCounter(
+                  likes: _session.likes,
+                  onPressed: () => _selectTab(_likes),
+                ),
               ),
             ),
           ),
@@ -67,6 +78,7 @@ class _HomeShellState extends State<HomeShell> {
           index: _tab,
           children: [
             DeckTab(session: _session),
+            LikesTab(session: _session, onBrowse: () => _selectTab(_cats)),
             BreedsTab(catalog: _catalog),
           ],
         ),
@@ -81,14 +93,30 @@ class _HomeShellState extends State<HomeShell> {
             label: 'Cats',
           ),
           NavigationDestination(
-            key: const Key(SemanticsIds.breedsTab),
-            icon: _BreedsTabIcon(
-              icon: Icons.menu_book_outlined,
-              onTap: () => _selectTab(1),
+            key: const Key(SemanticsIds.likesTab),
+            icon: _TabIcon(
+              identifier: SemanticsIds.likesTab,
+              icon: Icons.favorite_border_rounded,
+              onTap: () => _selectTab(_likes),
             ),
-            selectedIcon: _BreedsTabIcon(
+            selectedIcon: _TabIcon(
+              identifier: SemanticsIds.likesTab,
+              icon: Icons.favorite_rounded,
+              onTap: () => _selectTab(_likes),
+            ),
+            label: 'Likes',
+          ),
+          NavigationDestination(
+            key: const Key(SemanticsIds.breedsTab),
+            icon: _TabIcon(
+              identifier: SemanticsIds.breedsTab,
+              icon: Icons.menu_book_outlined,
+              onTap: () => _selectTab(_breeds),
+            ),
+            selectedIcon: _TabIcon(
+              identifier: SemanticsIds.breedsTab,
               icon: Icons.menu_book_rounded,
-              onTap: () => _selectTab(1),
+              onTap: () => _selectTab(_breeds),
             ),
             label: 'Breeds',
           ),
@@ -98,18 +126,22 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// Метка `breeds_tab` вместе с действием, чтобы автопроверка могла нажать её
-/// по identifier, а не только по координатам.
-class _BreedsTabIcon extends StatelessWidget {
-  const _BreedsTabIcon({required this.icon, required this.onTap});
+/// Метка с действием для автопроверки без привязки к координатам.
+class _TabIcon extends StatelessWidget {
+  const _TabIcon({
+    required this.identifier,
+    required this.icon,
+    required this.onTap,
+  });
 
+  final String identifier;
   final IconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      identifier: SemanticsIds.breedsTab,
+      identifier: identifier,
       button: true,
       onTap: onTap,
       excludeSemantics: true,
@@ -126,14 +158,16 @@ class _Brand extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 30,
-          height: 30,
-          decoration: const BoxDecoration(
-            color: AppColors.like,
-            shape: BoxShape.circle,
+        const SizedBox(
+          width: 32,
+          height: 34,
+          child: CustomPaint(
+            painter: _CatMark(),
+            child: Align(
+              alignment: Alignment(0, 0.3),
+              child: Icon(Icons.pets_rounded, color: Colors.white, size: 17),
+            ),
           ),
-          child: const Icon(Icons.pets_rounded, color: Colors.white, size: 18),
         ),
         const SizedBox(width: 10),
         const Flexible(
@@ -153,4 +187,27 @@ class _Brand extends StatelessWidget {
       ],
     );
   }
+}
+
+class _CatMark extends CustomPainter {
+  const _CatMark();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = AppColors.likeDeep;
+    final ears = Path()
+      ..moveTo(3, 15)
+      ..lineTo(3, 5)
+      ..quadraticBezierTo(3, 1, 7, 4)
+      ..lineTo(16, 10)
+      ..lineTo(25, 4)
+      ..quadraticBezierTo(29, 1, 29, 5)
+      ..lineTo(29, 15)
+      ..close();
+    canvas.drawPath(ears, paint);
+    canvas.drawOval(const Rect.fromLTWH(1, 7, 30, 26), paint);
+  }
+
+  @override
+  bool shouldRepaint(_CatMark oldDelegate) => false;
 }

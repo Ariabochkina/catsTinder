@@ -52,11 +52,13 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
-        title: switch (_tab) {
-          _cats => const _Brand(),
-          _likes => const Text('Likes'),
-          _ => const Text('Breeds'),
-        },
+        title: _Brand(
+          title: switch (_tab) {
+            _cats => 'Kototinder',
+            _likes => 'Likes',
+            _ => 'Breeds',
+          },
+        ),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -151,7 +153,9 @@ class _TabIcon extends StatelessWidget {
 }
 
 class _Brand extends StatelessWidget {
-  const _Brand();
+  const _Brand({required this.title});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -170,11 +174,11 @@ class _Brand extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        const Flexible(
+        Flexible(
           child: Text(
-            'Kototinder',
+            title,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: AppFonts.display,
               fontSize: 26,
               fontWeight: FontWeight.w700,

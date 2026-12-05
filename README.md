@@ -35,9 +35,13 @@ Kototinder - Flutter-приложение для Android: колода кото�
 | ------------------------------ | ------------------------------------ | ------------------------------------ | --------------------------------- |
 | ![](docs/screenshots/deck.png) | ![](docs/screenshots/swipe-like.png) | ![](docs/screenshots/swipe-nope.png) | ![](docs/screenshots/loading.png) |
 
-| Cat details                           | About (scrolled)                            | Likes                            | Breeds                           | Breed details                           | About breed                                   |
-| ------------------------------------- | ------------------------------------------- | -------------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------------- |
-| ![](docs/screenshots/cat-details.png) | ![](docs/screenshots/cat-details-about.png) | ![](docs/screenshots/likes.png) | ![](docs/screenshots/breeds.png) | ![](docs/screenshots/breed-details.png) | ![](docs/screenshots/breed-details-about.png) |
+| Cat details                           | About (scrolled)                            | Likes                           |
+| ------------------------------------- | ------------------------------------------- | ------------------------------- |
+| ![](docs/screenshots/cat-details.png) | ![](docs/screenshots/cat-details-about.png) | ![](docs/screenshots/likes.png) |
+
+| Breeds                           | Breed details                           | About breed                                   |
+| -------------------------------- | --------------------------------------- | --------------------------------------------- |
+| ![](docs/screenshots/breeds.png) | ![](docs/screenshots/breed-details.png) | ![](docs/screenshots/breed-details-about.png) |
 
 | Offline                                 | Timeout                                 | HTTP 500                               | Photo failed                          |
 | --------------------------------------- | --------------------------------------- | -------------------------------------- | ------------------------------------- |

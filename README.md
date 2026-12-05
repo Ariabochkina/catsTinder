@@ -4,7 +4,7 @@
 
 Kototinder - Flutter-приложение для Android: колода котов в духе Tinder, но спокойнее и «по-кошачьи». Интерфейс на английском - так приходят данные [TheCatAPI](https://docs.thecatapi.com/). На главном экране крупная карточка с породой: свайп вправо или сердце - лайк, влево или крестик - пропуск. Тап по фото открывает детали этой же породы. Внизу три вкладки: Cats, Likes и Breeds.
 
-Визуально: тёплый ivory-фон, dusty mauve / rosewood акцент, шрифты Fraunces (заголовки) и Onest (текст), своя иконка.
+Визуально: тёплый ivory-фон, dusty mauve / rosewood акцент, шрифты Fraunces (заголовки) и Onest (текст), знак с ушками и лапкой в шапке на всех вкладках, своя иконка.
 
 ## Выполненный функционал
 
@@ -35,9 +35,9 @@ Kototinder - Flutter-приложение для Android: колода кото�
 | ------------------------------ | ------------------------------------ | ------------------------------------ | --------------------------------- |
 | ![](docs/screenshots/deck.png) | ![](docs/screenshots/swipe-like.png) | ![](docs/screenshots/swipe-nope.png) | ![](docs/screenshots/loading.png) |
 
-| Cat details                           | About (scrolled)                            | Breeds                           | Breed details                           | About breed                                   |
-| ------------------------------------- | ------------------------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------------- |
-| ![](docs/screenshots/cat-details.png) | ![](docs/screenshots/cat-details-about.png) | ![](docs/screenshots/breeds.png) | ![](docs/screenshots/breed-details.png) | ![](docs/screenshots/breed-details-about.png) |
+| Cat details                           | About (scrolled)                            | Likes                            | Breeds                           | Breed details                           | About breed                                   |
+| ------------------------------------- | ------------------------------------------- | -------------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------------- |
+| ![](docs/screenshots/cat-details.png) | ![](docs/screenshots/cat-details-about.png) | ![](docs/screenshots/likes.png) | ![](docs/screenshots/breeds.png) | ![](docs/screenshots/breed-details.png) | ![](docs/screenshots/breed-details-about.png) |
 
 | Offline                                 | Timeout                                 | HTTP 500                               | Photo failed                          |
 | --------------------------------------- | --------------------------------------- | -------------------------------------- | ------------------------------------- |
@@ -70,7 +70,7 @@ flutter build apk --release --dart-define-from-file=config.json
 - `dart format --set-exit-if-changed .` - 0 изменений;
 - `flutter analyze` - "No issues found!";
 - `flutter build apk --release --dart-define-from-file=config.json` - APK собран и проверен на эмуляторе;
-- сценарии S1-S8 и ошибки E1-E10 из [спецификации](docs/spec.md) - эмулятор + живой API и Chrome + mock;
+- сценарии S1-S8 и S9-S14, ошибки E1-E10 из [спецификации](docs/spec.md) - эмулятор + живой API и mock;
 - узкий экран ~320 px и иконка на лаунчере;
 - ревью автора - чеклист в [docs/review.md](docs/review.md) пройден.
 
